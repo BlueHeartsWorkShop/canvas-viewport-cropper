@@ -200,6 +200,13 @@ pnpm build
 pnpm build:demo
 ```
 
+
+## 엔지니어링 노트
+
+설계 배경과 핵심 아키텍처 트레이드오프는 기술 블로그에서 자세히 다룹니다:
+
+- [앵커 줌과 회전 내접 사각형 크로퍼 기하학](https://blueheartsworkshop.github.io/notes/canvas-viewport-cropper-geometry.html)
+
 ## 라이선스
 
 [MIT](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)

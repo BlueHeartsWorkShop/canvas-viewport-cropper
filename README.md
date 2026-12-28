@@ -200,6 +200,13 @@ pnpm build
 pnpm build:demo
 ```
 
+
+## Engineering Note
+
+Read the full architecture deep dive and design trade-offs on the engineering blog:
+
+- [Anchored Zoom & Rotated Inscribed-Rectangle Cropper Geometry](https://blueheartsworkshop.github.io/notes/canvas-viewport-cropper-geometry.html)
+
 ## License
 
 [MIT](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)
