@@ -200,7 +200,6 @@ pnpm build
 pnpm build:demo
 ```
 
-
 ## Engineering Note
 
 Read the full architecture deep dive and design trade-offs on the engineering blog:
