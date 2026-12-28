@@ -30,8 +30,6 @@ jobs:
           exit 1
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12
       # No registry-url and no token: npm authenticates through OIDC Trusted Publishing.
       - uses: actions/setup-node@v4
         with:
