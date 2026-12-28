@@ -20,6 +20,21 @@ describe('wheel and pinch', () => {
     expect(computePinch({ x: 1, y: 2 }, { x: 1, y: 2 }, 0).scale).toBe(1);
     expect(computePinch({ x: 1, y: 2 }, { x: 1, y: 2 }, 5).scale).toBe(0);
   });
+
+  it('guards against numeric overflow in normalizeWheel and computePinch', () => {
+    expect(() => normalizeWheel({ deltaX: 1e308, deltaY: 0, deltaMode: 2 })).toThrow(RangeError);
+    expect(() => normalizeWheel({ deltaX: 0, deltaY: 1e308, deltaMode: 1 })).toThrow(RangeError);
+
+    // Coincident extreme coordinates avoid midpoint overflow
+    const pinch = computePinch({ x: 1e308, y: -1e308 }, { x: 1e308, y: -1e308 });
+    expect(pinch.center).toEqual({ x: 1e308, y: -1e308 });
+    expect(pinch.distance).toBe(0);
+    expect(pinch.scale).toBe(1);
+
+    // Opposite-sign extreme coordinates overflow distance/scale
+    expect(() => computePinch({ x: -1e308, y: 0 }, { x: 1e308, y: 0 })).toThrow(RangeError);
+    expect(() => computePinch({ x: 0, y: 0 }, { x: 1e300, y: 0 }, 1e-100)).toThrow(RangeError);
+  });
 });
 
 class MockDOMSize {

@@ -4,9 +4,19 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-[한국어](./CHANGELOG.ko.md)
+[한국어](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.ko.md)
 
 ## [Unreleased]
+
+## [0.1.3] - 2026-12-28
+
+### Fixed
+
+- **Rotation geometry overflow guards (`src/math.ts`)**: `isRectInsideRotatedImage` and `isPointInsideRotatedImage` now return `false` when any rotated frame, extent, or center coordinate overflows to non-finite values; `clampRectToRotatedImage` now throws `RangeError('Dimensions overflow finite numeric bounds')` instead of propagating `NaN` when `rectCenter` or rotated coordinates overflow.
+- **Viewport & pinch overflow guards (`src/viewport.ts`)**: `normalizeWheel` throws `RangeError` if scaled deltas overflow; `computePinch` computes the midpoint safely as `a/2 + b/2` and throws `RangeError` if `distance` or `scale` overflows.
+- **Atomic export & MIME fallback (`src/export.ts`)**: `cropToCanvas` now validates `getRotatedBounds(size, rotation)` before creating or resizing a reused `options.canvas`, and `cropToDataURL` falls back to the requested MIME `type` when an `OffscreenCanvas` blob has an empty `blob.type`.
+- **Changelog links (`CHANGELOG.md`, `CHANGELOG.ko.md`)**: switched language toggle links to absolute GitHub URLs.
+- **Tests (`tests/`)**: added regression tests in `tests/math.test.ts`, `tests/viewport.test.ts`, and `tests/export.test.ts`.
 
 ## [0.1.2] - 2026-12-28
 
@@ -41,7 +51,8 @@ Initial release.
 - ESM and CommonJS builds with TypeScript declarations and no runtime dependencies.
 - Interactive Vite demo.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/releases/tag/v0.1.0

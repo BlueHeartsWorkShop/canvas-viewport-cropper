@@ -52,13 +52,13 @@ export function cropToCanvas(
   const width = Math.max(1, Math.round(rect.width * scale));
   const height = Math.max(1, Math.round(rect.height * scale));
   if (width >= 2 ** 31 || height >= 2 ** 31) throw new RangeError('Export dimensions exceed the canvas range');
+  const bounds = getRotatedBounds(size, rotation);
   const canvas = options.canvas ?? createCanvas(width, height);
   if (canvas === source) throw new Error('Source and output canvases must be different');
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Could not acquire a 2D canvas context');
-  const bounds = getRotatedBounds(size, rotation);
   // Isolate transform state so reused canvases never leak context mutations.
   if (typeof context.save === 'function') context.save();
   try {
@@ -113,5 +113,5 @@ export async function cropToDataURL(
   for (let i = 0; i < bytes.length; i += 0x8000) {
     chunks.push(String.fromCharCode(...bytes.subarray(i, i + 0x8000)));
   }
-  return `data:${blob.type};base64,${btoa(chunks.join(''))}`;
+  return `data:${blob.type || type};base64,${btoa(chunks.join(''))}`;
 }

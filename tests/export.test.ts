@@ -130,4 +130,23 @@ describe('crop export', () => {
     const canvas = { ...target(), toDataURL: () => url } as unknown as HTMLCanvasElement;
     await expect(cropToDataURL(source, state, { canvas })).rejects.toThrow('Canvas encoding failed');
   });
+
+  it('validates rotated bounds before resizing a reused canvas', () => {
+    const canvas = { ...target(), width: 123, height: 456 };
+    const oversizedSource = { width: 1.5e308, height: 1.5e308 } as HTMLCanvasElement;
+    expect(() => cropToCanvas(oversizedSource, { ...state, rotation: 45 }, { canvas: canvas as unknown as HTMLCanvasElement }))
+      .toThrow('Dimensions overflow finite numeric bounds');
+    expect([canvas.width, canvas.height]).toEqual([123, 456]);
+    expect(canvas.getContext).not.toHaveBeenCalled();
+  });
+
+  it('falls back to requested MIME type when offscreen blob.type is empty', async () => {
+    const blob = new Blob([new Uint8Array([1, 2, 3])], { type: '' });
+    const convertToBlob = vi.fn(async () => blob);
+    const output = { ...target(), convertToBlob };
+    vi.stubGlobal('document', undefined);
+    vi.stubGlobal('OffscreenCanvas', vi.fn(function () { return output; }));
+    await expect(cropToDataURL(source, state, { type: 'image/webp' }))
+      .resolves.toBe('data:image/webp;base64,AQID');
+  });
 });

@@ -4,9 +4,19 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르며, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
-[English](./CHANGELOG.md)
+[English](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
 
 ## [Unreleased]
+
+## [0.1.3] - 2026-12-28
+
+### Fixed
+
+- **회전 기하 오버플로우 가드 (`src/math.ts`)**: `isRectInsideRotatedImage`·`isPointInsideRotatedImage`에서 회전 프레임·외접 크기·중심 좌표 중 하나라도 비유한으로 오버플로우되면 즉시 `false`를 반환하고, `clampRectToRotatedImage`는 `rectCenter` 또는 회전 좌표가 오버플로우될 때 `NaN` 전파 대신 `RangeError('Dimensions overflow finite numeric bounds')`를 던지도록 수정했습니다.
+- **뷰포트·핀치 오버플로우 가드 (`src/viewport.ts`)**: `normalizeWheel`에서 스케일된 `deltaX`/`deltaY` 오버플로우 시 `RangeError`를 발생시키고, `computePinch`는 중점을 `a/2 + b/2`로 안전하게 계산하며 `distance`/`scale` 오버플로우 시 `RangeError`를 발생시킵니다.
+- **내보내기 원자성 및 MIME 폴백 (`src/export.ts`)**: `cropToCanvas`가 캔버스 생성·리사이즈 전에 `getRotatedBounds(size, rotation)`를 검증해 실패 시 재사용 캔버스가 변경되지 않도록 보장하고, `cropToDataURL`의 `OffscreenCanvas` 경로에서 `blob.type`이 비어 있을 때 요청된 `type`으로 폴백하도록 수정했습니다.
+- **변경 이력 링크 (`CHANGELOG.md`, `CHANGELOG.ko.md`)**: 상단 언어 전환 링크를 절대 GitHub URL로 전환했습니다.
+- **테스트 (`tests/`)**: `tests/math.test.ts`, `tests/viewport.test.ts`, `tests/export.test.ts`에 회귀 테스트를 추가했습니다.
 
 ## [0.1.2] - 2026-12-28
 
@@ -41,7 +51,8 @@
 - TypeScript 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 - 인터랙티브 Vite 데모.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/releases/tag/v0.1.0

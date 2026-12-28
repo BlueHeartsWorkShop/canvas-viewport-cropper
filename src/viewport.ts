@@ -15,6 +15,9 @@ export function normalizeWheel(event: WheelLikeEvent, options: WheelNormalizeOpt
   const unit = event.deltaMode === 1 ? lineHeight : event.deltaMode === 2 ? pageHeight : 1;
   const deltaX = event.deltaX * unit || 0;
   const deltaY = event.deltaY * unit || 0;
+  if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY)) {
+    throw new RangeError('Normalized wheel deltas overflow finite numeric bounds');
+  }
   return {
     deltaX,
     deltaY,
@@ -32,10 +35,14 @@ export function computePinch(a: Point, b: Point, previous?: number | PinchState)
   if (baseline !== undefined && (!Number.isFinite(baseline) || baseline < 0)) {
     throw new RangeError('Previous pinch distance must be finite and nonnegative');
   }
+  const scale = baseline !== undefined && baseline > 0 ? distance / baseline : 1;
+  if (!Number.isFinite(distance) || !Number.isFinite(scale)) {
+    throw new RangeError('Pinch distance or scale overflowed finite numeric bounds');
+  }
   return {
-    center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    center: { x: a.x / 2 + b.x / 2, y: a.y / 2 + b.y / 2 },
     distance,
-    scale: baseline !== undefined && baseline > 0 ? distance / baseline : 1,
+    scale,
   };
 }
 

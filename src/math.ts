@@ -51,6 +51,9 @@ export function isRectInsideRotatedImage(rect: Rect, size: Size, rotation: numbe
   const center = imageCoordinates(rectCenter(rect), frame);
   // Not getRotatedBounds: this predicate returns false for an oversized rect instead of throwing.
   const extents = imageFrame(rect, rotation);
+  if (![frame.width, frame.height, extents.width, extents.height, center.x, center.y].every(Number.isFinite)) {
+    return false;
+  }
   const epsilon = tolerance(frame.width, frame.height);
   return Math.abs(center.x) + extents.width / 2 <= size.width / 2 + epsilon
     && Math.abs(center.y) + extents.height / 2 <= size.height / 2 + epsilon;
@@ -63,7 +66,14 @@ export function clampRectToRotatedImage(rect: Rect, size: Size, rotation: number
     throw new RangeError('Rectangle, size, and rotation must be finite with nonnegative dimensions');
   }
   const frame = finiteFrame(size, rotation);
-  const center = imageCoordinates(rectCenter(rect), frame);
+  const rc = rectCenter(rect);
+  if (!Number.isFinite(rc.x) || !Number.isFinite(rc.y)) {
+    throw new RangeError('Dimensions overflow finite numeric bounds');
+  }
+  const center = imageCoordinates(rc, frame);
+  if (!Number.isFinite(center.x) || !Number.isFinite(center.y)) {
+    throw new RangeError('Dimensions overflow finite numeric bounds');
+  }
   const extents = getRotatedBounds(rect, rotation);
   const scale = Math.min(
     1,

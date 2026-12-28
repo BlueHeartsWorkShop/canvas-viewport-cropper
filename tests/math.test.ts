@@ -172,5 +172,17 @@ describe('rotation geometry', () => {
     expect(() => clampRectToRotatedImage(unit, huge, 45)).toThrow(message);
     expect(() => clampRectToRotatedImage(oversized, image, 45)).toThrow(message);
     expect(isRectInsideRotatedImage(oversized, image, 45)).toBe(false);
+
+    // Partial-axis overflow where one frame dimension overflows to Infinity
+    const partialOverflow = { width: 1.7e308, height: 1e308 };
+    expect(isPointInsideRotatedImage({ x: 0, y: 0 }, partialOverflow, 20)).toBe(false);
+    expect(isRectInsideRotatedImage({ x: 0, y: 0, width: 10, height: 10 }, partialOverflow, 20)).toBe(false);
+
+    // Overflowing rect center / rotated coordinates must throw instead of returning NaN
+    expect(() => clampRectToRotatedImage(
+      { x: 1.5e308, y: 1.5e308, width: 1e308, height: 1e308 },
+      image,
+      10,
+    )).toThrow(message);
   });
 });
