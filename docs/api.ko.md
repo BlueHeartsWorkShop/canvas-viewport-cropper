@@ -108,9 +108,11 @@ class ViewportController {
 | `applyWheel` | `'auto'`는 Ctrl 또는 Meta가 눌리면 줌, 아니면 델타의 반대 방향으로 팬합니다. |
 | `fitRect` | `padding` 안에 들어가는 최대 줌(한계 적용)으로 월드 사각형을 뷰포트 중앙에 배치합니다. 음수·비유한 입력은 `RangeError`. |
 | `reset` | 초기 상태로 돌아갑니다. |
-| `subscribe` | 실제로 상태가 바뀔 때마다 복사본을 전달합니다. 등록 시점에는 호출되지 않습니다. |
+| `subscribe` | 실제로 상태가 바뀔 때마다 복사본을 전달합니다. 등록 시점에는 호출되지 않습니다. 리스너가 컨트롤러 상태를 재진입 방식으로 변경하면 대체된 emission을 중단하여 이후 리스너가 오래된 상태를 순서가 어긋나게 받지 않도록 합니다. |
 
-비유한 상태가 만들어지는 호출은 `RangeError`를 던집니다.
+비유한 상태가 만들어지는 호출은 `RangeError`를 던집니다. 유한하지 않거나 양수가 아닌 크기와 좌표는 `RangeError`를 던지며, 이는 `Size`, `Rect`, `Point`로 전달되는 DOM 스타일 객체에도 적용됩니다. 회전된 크기 계산 결과가 유한 범위를 넘치면 `getRotatedBounds`, `getMaxInscribedRect`, `clampRectToRotatedImage`에서 `RangeError`가 발생합니다.
+
+`HTMLImageElement`, `ImageBitmap`, `HTMLCanvasElement`, `DOMRect`, `DOMPoint`처럼 프로토타입 getter를 사용하는 DOM 객체는 `Size`, `Rect`, `Point`가 필요한 곳에서 안전하게 사용할 수 있습니다. 필요한 필드를 명시적으로 복사하므로 프로토타입 getter도 안전하게 읽습니다.
 
 ## 입력 헬퍼
 
@@ -193,7 +195,9 @@ function cropToDataURL(
 - 출력 크기는 `rect * scale`을 반올림한 값이며 최소 1 × 1입니다. 출력 캔버스는 크기가 재설정되어 내용이 지워집니다.
 - `options.canvas`가 없으면 `document`가 있을 때 DOM 캔버스를, 없으면 `OffscreenCanvas`를 만듭니다.
 - 크로퍼가 원본의 고유 크기와 다른 크기를 쓰면 `options.imageSize`를 지정하세요.
-- 잘못된 숫자나 2³² 이상의 치수는 `RangeError`, 원본과 출력 캔버스가 같거나 2D 컨텍스트를 얻지 못하거나 캔버스를 만들 수 없으면 `Error`입니다. 비동기 함수는 reject되며 인코딩 실패도 reject됩니다.
+- 잘못된 숫자나 출력 캔버스 치수가 2³¹ 이상이면 `RangeError`, 원본과 출력 캔버스가 같거나 2D 컨텍스트를 얻지 못하거나 캔버스를 만들 수 없으면 `Error`입니다. 비동기 함수는 reject되며 인코딩 실패도 reject됩니다.
+- `options.canvas`로 캔버스를 재사용할 때는 `save()`/`restore()`로 호출자의 2D 컨텍스트 상태를 보존합니다.
+- 캔버스 인코더가 `data:,` 또는 빈 문자열을 반환하면 `cropToDataURL`은 `Error('Canvas encoding failed')`를 던집니다.
 - 지원하는 `type`·`quality`는 런타임의 캔버스 인코더에 따라 다릅니다.
 
 ## 기하·수학 함수

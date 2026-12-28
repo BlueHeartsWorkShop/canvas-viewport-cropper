@@ -1,6 +1,7 @@
 # canvas-viewport-cropper
 
 [![CI](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/canvas-viewport-cropper?label=npm)](https://www.npmjs.com/package/canvas-viewport-cropper)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
@@ -9,7 +10,7 @@ English | [한국어](https://github.com/BlueHeartsWorkShop/canvas-viewport-crop
 
 A zero-runtime-dependency TypeScript library for an infinite 2D Canvas camera and non-destructive image cropping. It manages state and geometry; you keep full control of rendering and input.
 
-**Guides:** [API reference](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.md) · [Geometry](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.md) · [Recipes](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.md) · [Releasing](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.md) · [Changelog](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
+**Guides:** [API reference](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.md) · [Geometry](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.md) · [Recipes](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.md) · [Releasing](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.md) · [Comparison](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/comparison.md) · [Troubleshooting](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/troubleshooting.md) · [Changelog](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
 
 ## Features
 

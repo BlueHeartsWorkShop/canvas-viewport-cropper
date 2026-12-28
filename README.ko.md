@@ -1,6 +1,7 @@
 # canvas-viewport-cropper
 
 [![CI](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/canvas-viewport-cropper?label=npm)](https://www.npmjs.com/package/canvas-viewport-cropper)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
@@ -9,7 +10,7 @@
 
 무한 2D Canvas 카메라와 비파괴 이미지 크롭을 위한 런타임 의존성 없는 TypeScript 라이브러리입니다. 상태와 기하 계산은 라이브러리가 맡고, 렌더링과 입력 처리는 사용자가 완전히 제어합니다.
 
-**가이드:** [API 레퍼런스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.ko.md) · [기하](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.ko.md) · [레시피](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.ko.md) · [릴리스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.ko.md) · [변경 이력](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.ko.md)
+**가이드:** [API 레퍼런스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.ko.md) · [기하](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.ko.md) · [레시피](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.ko.md) · [릴리스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.ko.md) · [비교](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/comparison.ko.md) · [트러블슈팅](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/troubleshooting.ko.md) · [변경 이력](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.ko.md)
 
 ## 기능
 

@@ -108,9 +108,11 @@ class ViewportController {
 | `applyWheel` | `'auto'` zooms when Ctrl or Meta is held and otherwise pans by the negated deltas. |
 | `fitRect` | Centers the world rectangle in the viewport at the largest zoom that fits inside `padding`, within the zoom limits. Throws `RangeError` for negative or non-finite input. |
 | `reset` | Returns to the initial state. |
-| `subscribe` | Called with a copy of the state after every actual change; not called on registration. |
+| `subscribe` | Called with a copy of the state after every actual change; not called on registration. If a listener mutates controller state re-entrantly, the superseded emission stops so later listeners never receive stale state out of order. |
 
-Methods that would produce a non-finite state throw `RangeError`.
+Methods that would produce a non-finite state throw `RangeError`. Non-finite or non-positive sizes and coordinates throw `RangeError`; this includes DOM-style objects passed for `Size`, `Rect`, or `Point`. Extreme rotated dimensions that overflow finite bounds throw `RangeError` in `getRotatedBounds`, `getMaxInscribedRect`, and `clampRectToRotatedImage`.
+
+Prototype-getter DOM objects such as `HTMLImageElement`, `ImageBitmap`, `HTMLCanvasElement`, `DOMRect`, and `DOMPoint` are accepted wherever `Size`, `Rect`, or `Point` is expected. Required fields are copied explicitly, so prototype getters are read safely.
 
 ## Input helpers
 
@@ -193,7 +195,9 @@ function cropToDataURL(
 - Output size is `rect * scale`, rounded, at least 1 × 1. The output canvas is resized and therefore cleared.
 - Without `options.canvas`, a DOM canvas is created when `document` exists, otherwise an `OffscreenCanvas`.
 - Set `options.imageSize` if the cropper uses a size different from the source's intrinsic size.
-- Throws `RangeError` for invalid numbers or dimensions of 2³² or more, and `Error` when the source is the output canvas, no 2D context is available, or no canvas can be created. The async functions reject instead. Encoding failures also reject.
+- Throws `RangeError` for invalid numbers or dimensions where an output canvas dimension is 2³¹ or more, and `Error` when the source is the output canvas, no 2D context is available, or no canvas can be created. The async functions reject instead. Encoding failures also reject.
+- When `options.canvas` reuses a canvas, rendering preserves the caller's 2D context state via `save()`/`restore()`.
+- `cropToDataURL` throws `Error('Canvas encoding failed')` if the canvas encoder returns `data:,` or an empty string.
 - Supported `type` and `quality` values depend on the runtime's canvas encoder.
 
 ## Geometry and math functions

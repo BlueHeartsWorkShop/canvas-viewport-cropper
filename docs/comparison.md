@@ -1,0 +1,35 @@
+# Comparison
+
+English | [한국어](./comparison.ko.md) · [README](../README.md)
+
+This comparison covers canvas-viewport-cropper v0.1.1 and common alternatives for image editing. Cropper.js and its alternatives may change independently; check their releases before selecting one.
+
+## Feature & architecture matrix
+
+| Product / approach | Architecture | Framework support | Infinite pan / zoom / pinch | 8-handle resize / aspect lock | Arbitrary rotation / inscribed clamp | Flip X / Y | OffscreenCanvas / Worker export | Runtime dependencies | Bundle footprint |
+|---|---|---|---|---|---|---|---|---|---|
+| canvas-viewport-cropper v0.1.1 | Headless state and geometry; no UI or DOM widget | Framework-agnostic TypeScript / JavaScript; browser or Node/SSR for DOM-free APIs | Yes: `ViewportController`, `zoomAt`, `zoomBy`, `panBy`, `applyWheel`, `computePinch`; infinite within configured zoom limits | Yes: `CropperController.resizeByHandle` and `setAspectRatio` | Yes: `setRotation` / `rotateBy`; `getMaxInscribedRect` and `clampRectToRotatedImage` keep the crop inside the rotated image | Yes: `setFlip`, `toggleFlipX`, `toggleFlipY` | Yes: `cropToCanvas`, `cropToBlob`, `cropToDataURL` support `HTMLCanvasElement` or `OffscreenCanvas` | Zero runtime dependencies | `dist/index.js`: 25.4 kB unminified / 6.3 kB gzip; `sideEffects: false` |
+| Cropper.js v1 | DOM/CSS image widget; UI and crop state are coupled | JavaScript library, usable in framework wrappers | Pan and zoom commonly provided through the widget/API; pinch support depends on integration | 8 handles and aspect options are part of the widget | Rotation and cropping behavior depends on the v1 API/image implementation; not as a separate headless 2D geometry contract | Usually through API/plugin or CSS transform integration | Export is typically performed by the browser canvas/widget APIs | Separate package and ecosystem | Separate package build; compare its own release bundle |
+| Cropper.js v2 | DOM/CSS-based cropper redesign; widget-oriented | JavaScript library, usable in framework wrappers | Viewport pan/zoom are exposed through its DOM component model | 8-way resizing/aspect controls are UI concepts | Rotated crop handling belongs to its cropper component/API rather than this package's independent geometry API | Component/API support varies by release | Browser canvas export; Worker/OffscreenCanvas use depends on the integration | Separate package and ecosystem | Separate package build; compare its own release bundle |
+| react-easy-crop | React component/widget with DOM/CSS presentation | React | Viewport-style pan and zoom/pinch support is a component feature | Resizable crop area controls and aspect constraints are provided as React UI behavior | Arbitrary rotation is provided by the component/model; image-inscribed crop semantics depend on component options and integration | Component state/options can represent flips in an integration | Export is usually a separate canvas implementation or utility; OffscreenCanvas/Worker depends on application code | React plus the package runtime | Separate package build; compare with React/application dependencies |
+| react-image-crop | React crop UI with DOM/CSS selection | React | Primarily selection/crop interaction; it is not a general infinite viewport pan/zoom camera | Resizing handles and aspect ratio are core UI features | Rotation support depends on surrounding image transform and component release; inscribed rotated bounds are not provided as this package's independent API | Requires application/image transforms; no separate package viewport/flip contract | Browser canvas export must be implemented by the application; OffscreenCanvas/Worker is an integration choice | React plus the package runtime | Separate package build; compare with React/application dependencies |
+| @panzoom/panzoom | DOM element pan/zoom transform controller | Framework-agnostic JavaScript; DOM-coupled | Designed for viewport pan, zoom, and pinch-style input | No crop state or 8-handle resize | No crop/rotation-inscription geometry | No crop flip state | No crop export API | Separate package runtime | Separate package build; compare its own release bundle |
+| Custom Canvas code | Application-owned drawing and state | Any framework or no framework | Implement by choice; can support infinite world coordinates | Implement all resize/lock constraints | Implement transform and inscribed-rect math | Implement transforms/export | Full control, including Workers and OffscreenCanvas | None from a package, but application code is a dependency | Depends on application code and bundler |
+
+## Differences that matter in an editor
+
+- **Headless Canvas control vs DOM/CSS widgets:** canvas-viewport-cropper owns no element, listener, or widget markup. `ViewportController` and `CropperController` expose copied state and subscriptions, while the host application paints and wires pointer, wheel, and keyboard events. Cropper.js, React crop components, and Panzoom are more coupled to DOM/CSS presentation; custom Canvas code is only as headless as the application makes it.
+- **Rotated bounding-box coordinate space:** the crop rectangle is axis-aligned in the coordinate space of the rotated image bounding box, whose origin is `(0, 0)`. `getRotatedBounds(imageSize, rotation)` returns that bounding-box size. After rotation, selection changes and export use that same space; they do not reinterpret `rect` as pixels in the original unrotated image orientation.
+- **Non-destructive export:** `cropToCanvas`, `cropToBlob`, and `cropToDataURL` draw the source into a result canvas. They apply the crop rectangle, rotation, and `flipX` / `flipY` without mutating the original source or rewriting it to a new file. `cropToCanvas` accepts a supplied `HTMLCanvasElement` or `OffscreenCanvas`; export can therefore be integrated into a browser or Worker flow.
+- **Tree-shaking and dependencies:** package exports are pure state and browser export helpers, and `package.json` declares `sideEffects: false`. With a supporting bundler, an application can omit unused modules. The package has zero runtime dependencies.
+
+## When to choose each
+
+| Requirement | Best fit |
+|---|---|
+| You need framework-agnostic, DOM-free viewport and crop state for a Canvas editor | Choose canvas-viewport-cropper |
+| You want a ready-made DOM/CSS widget with established Cropper.js behavior | Choose Cropper.js v1 or v2, after comparing their APIs and build/runtime requirements |
+| You are building a React UI and want crop-area UI behavior rather than headless geometry | Choose react-easy-crop or react-image-crop |
+| You only need to pan/zoom existing DOM elements and do not need crop geometry | Choose @panzoom/panzoom |
+| You need a custom interaction model, rendering pipeline, or Worker-owned implementation | Choose Custom Canvas code |
+| You need arbitrary rotation, guaranteed inscribed-rect clamping, and non-destructive Canvas export together in framework-agnostic code | Choose canvas-viewport-cropper |
