@@ -1,5 +1,9 @@
 name: Release
+
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       publish:
@@ -19,13 +23,15 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - name: Require main for a live release
-        if: ${{ inputs.publish && github.ref != 'refs/heads/main' }}
+      - name: Require main for manual live release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref != 'refs/heads/main' }}
         run: |
-          echo "::error::Live releases must run from main."
+          echo "::error::Manual live releases must run from main."
           exit 1
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          version: 12
       # No registry-url and no token: npm authenticates through OIDC Trusted Publishing.
       - uses: actions/setup-node@v4
         with:
@@ -41,38 +47,44 @@ jobs:
         run: |
           node --input-type=module -e "const m = await import('canvas-viewport-cropper'); for (const k of ['ViewportController', 'CropperController', 'cropToCanvas', 'cropToBlob', 'cropToDataURL']) if (typeof m[k] !== 'function') throw new Error('ESM export missing: ' + k);"
           node -e "const m = require('canvas-viewport-cropper'); for (const k of ['ViewportController', 'CropperController', 'cropToCanvas', 'cropToBlob', 'cropToDataURL']) if (typeof m[k] !== 'function') throw new Error('CJS export missing: ' + k);"
-      # Fail before publishing if the release notes or the tag would be a problem afterwards.
-      - name: Prepare release notes
+      - name: Resolve version and release notes
         run: |
           VERSION="$(node -p "require('./package.json').version")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=v$VERSION" >> "$GITHUB_ENV"
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_name }}" != "v$VERSION" ]; then
+            echo "::error::Tag ${{ github.ref_name }} does not match package.json version v$VERSION."
+            exit 1
+          fi
           awk -v header="## [$VERSION]" '
             index($0, header) == 1 { found = 1; next }
             found && (/^## \[/ || /^\[[^]]+\]: /) { exit }
             found { print }
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
-          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
-            echo "::error::CHANGELOG.md has no notes for $VERSION."
-            exit 1
-          fi
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-      - name: Require an unused tag
-        if: ${{ inputs.publish }}
-        run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION"; then
-            echo "::error::Tag v$VERSION already exists."
-            exit 1
-          fi
       - name: Publish dry run
-        if: ${{ !inputs.publish }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
         run: npm publish --access public --dry-run
-      - name: Publish to npm
-        if: ${{ inputs.publish }}
-        run: npm publish --access public --provenance
-      - name: Tag and create GitHub release
-        if: ${{ inputs.publish }}
+      - name: Publish to npm via OIDC Trusted Publishing
+        if: ${{ github.event_name == 'push' || inputs.publish }}
+        run: |
+          if npm view "canvas-viewport-cropper@$VERSION" version >/dev/null 2>&1; then
+            echo "canvas-viewport-cropper@$VERSION is already published on npm; skipping publish."
+          else
+            npm publish --provenance --access public
+          fi
+      - name: Ensure GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git tag "v$VERSION"
-          git push origin "refs/tags/v$VERSION"
-          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            git tag "$TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub Release $TAG already exists; skipping."
+          elif grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi

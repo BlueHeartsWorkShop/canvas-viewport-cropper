@@ -1,15 +1,15 @@
 # canvas-viewport-cropper
 
 [![CI](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
 
-English | [한국어](./README.ko.md) · **[Live Demo](https://blueheartsworkshop.github.io/canvas-viewport-cropper/)**
+English | [한국어](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/README.ko.md) · **[Live Demo](https://blueheartsworkshop.github.io/canvas-viewport-cropper/)**
 
 A zero-runtime-dependency TypeScript library for an infinite 2D Canvas camera and non-destructive image cropping. It manages state and geometry; you keep full control of rendering and input.
 
-**Guides:** [API reference](./docs/api.md) · [Geometry](./docs/geometry.md) · [Recipes](./docs/recipes.md) · [Releasing](./docs/releasing.md) · [Changelog](./CHANGELOG.md)
+**Guides:** [API reference](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.md) · [Geometry](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.md) · [Recipes](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.md) · [Releasing](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.md) · [Changelog](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
 
 ## Features
 
@@ -47,7 +47,7 @@ async function exportSquare(image: HTMLImageElement): Promise<Blob> {
 
 ### 1. Infinite zoom/pan viewport with wheel and pinch
 
-The camera maps `screen = world * zoom + (x, y)`. All input points are canvas-relative CSS pixels. This example assumes the canvas is displayed at its `width`/`height` size; for HiDPI rendering see the [recipes](./docs/recipes.md).
+The camera maps `screen = world * zoom + (x, y)`. All input points are canvas-relative CSS pixels. This example assumes the canvas is displayed at its `width`/`height` size; for HiDPI rendering see the [recipes](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.md).
 
 ```ts
 import { ViewportController, computePinch } from 'canvas-viewport-cropper';
@@ -181,7 +181,7 @@ async function exportAll(image: HTMLImageElement) {
 | `clampRectToRotatedImage` | function | Fit a rectangle inside a rotated image |
 | `isPointInsideRotatedImage`, `isRectInsideRotatedImage` | functions | Containment tests |
 | `clamp`, `degToRad`, `radToDeg`, `normalizeAngle` | functions | Math helpers |
-| `Point`, `Size`, `Rect`, `ViewportState`, `CropState`, `CropHandle`, … | types | See the [full API reference](./docs/api.md) |
+| `Point`, `Size`, `Rect`, `ViewportState`, `CropState`, `CropHandle`, … | types | See the [full API reference](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.md) |
 
 ## Interactive demo
 
@@ -201,4 +201,4 @@ pnpm build:demo
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)

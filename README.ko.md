@@ -1,15 +1,15 @@
 # canvas-viewport-cropper
 
 [![CI](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
 
-[English](./README.md) | 한국어 · **[라이브 데모](https://blueheartsworkshop.github.io/canvas-viewport-cropper/)**
+[English](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/README.md) | 한국어 · **[라이브 데모](https://blueheartsworkshop.github.io/canvas-viewport-cropper/)**
 
 무한 2D Canvas 카메라와 비파괴 이미지 크롭을 위한 런타임 의존성 없는 TypeScript 라이브러리입니다. 상태와 기하 계산은 라이브러리가 맡고, 렌더링과 입력 처리는 사용자가 완전히 제어합니다.
 
-**가이드:** [API 레퍼런스](./docs/api.ko.md) · [기하](./docs/geometry.ko.md) · [레시피](./docs/recipes.ko.md) · [릴리스](./docs/releasing.ko.md) · [변경 이력](./CHANGELOG.ko.md)
+**가이드:** [API 레퍼런스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.ko.md) · [기하](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.ko.md) · [레시피](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.ko.md) · [릴리스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.ko.md) · [변경 이력](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.ko.md)
 
 ## 기능
 
@@ -47,7 +47,7 @@ async function exportSquare(image: HTMLImageElement): Promise<Blob> {
 
 ### 1. 휠·핀치를 지원하는 무한 줌/팬 뷰포트
 
-카메라는 `screen = world * zoom + (x, y)`로 변환합니다. 모든 입력 좌표는 캔버스 기준 CSS 픽셀입니다. 이 예제는 캔버스가 `width`/`height` 크기 그대로 표시된다고 가정합니다. HiDPI 렌더링은 [레시피](./docs/recipes.ko.md)를 참고하세요.
+카메라는 `screen = world * zoom + (x, y)`로 변환합니다. 모든 입력 좌표는 캔버스 기준 CSS 픽셀입니다. 이 예제는 캔버스가 `width`/`height` 크기 그대로 표시된다고 가정합니다. HiDPI 렌더링은 [레시피](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.ko.md)를 참고하세요.
 
 ```ts
 import { ViewportController, computePinch } from 'canvas-viewport-cropper';
@@ -181,7 +181,7 @@ async function exportAll(image: HTMLImageElement) {
 | `clampRectToRotatedImage` | 함수 | 사각형을 회전된 이미지 내부로 맞춤 |
 | `isPointInsideRotatedImage`, `isRectInsideRotatedImage` | 함수 | 포함 여부 검사 |
 | `clamp`, `degToRad`, `radToDeg`, `normalizeAngle` | 함수 | 수학 헬퍼 |
-| `Point`, `Size`, `Rect`, `ViewportState`, `CropState`, `CropHandle`, … | 타입 | [전체 API 레퍼런스](./docs/api.ko.md) 참고 |
+| `Point`, `Size`, `Rect`, `ViewportState`, `CropState`, `CropHandle`, … | 타입 | [전체 API 레퍼런스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.ko.md) 참고 |
 
 ## 인터랙티브 데모
 
@@ -201,4 +201,4 @@ pnpm build:demo
 
 ## 라이선스
 
-[MIT](./LICENSE)
+[MIT](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/LICENSE)
