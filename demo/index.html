@@ -11,26 +11,26 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-icon" aria-hidden="true">✳</span><div><h1>Crop Studio</h1><p>CANVAS VIEWPORT CROPPER</p></div></div>
-    <div class="toolbar" aria-label="Image and zoom controls">
+    <div class="toolbar" role="group" aria-label="Image and zoom controls">
       <label class="button upload">Upload image<input type="file" id="file-input" accept="image/*"></label>
       <button id="sample" type="button">Sample Image</button>
       <span class="divider" aria-hidden="true"></span>
-      <div class="zoom-group" aria-label="Zoom controls"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><output id="zoom" aria-label="Zoom">100%</output><button id="zoom-in" type="button" aria-label="Zoom in">+</button></div>
+      <div class="zoom-group" role="group" aria-label="Zoom controls"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><output id="zoom" aria-label="Zoom">100%</output><button id="zoom-in" type="button" aria-label="Zoom in">+</button></div>
       <button id="fit" type="button">Fit</button><button id="reset" type="button">Reset</button>
     </div>
   </header>
   <main class="layout">
     <section class="workspace" aria-label="Image workspace">
       <div class="workspace-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Make the cut.</h2></div><span class="workspace-badge">INTERACTIVE CANVAS</span></div>
-      <div class="canvas-wrap"><canvas id="viewport-canvas" aria-label="Image crop workspace" aria-describedby="canvas-help"></canvas><div class="canvas-hint" aria-hidden="true">DRAG TO EXPLORE <span>✳</span></div></div>
-      <p id="canvas-help" class="help">Drag the selection to move it, or its handles to resize. Drag outside to pan; pinch or use Ctrl / ⌘ + scroll to zoom.</p>
+      <div class="canvas-wrap"><canvas id="viewport-canvas" role="application" tabindex="0" aria-label="Image crop workspace" aria-describedby="canvas-help"></canvas><div class="canvas-hint" aria-hidden="true">DRAG TO EXPLORE <span>✳</span></div></div>
+      <p id="canvas-help" class="help">Drag the selection to move it, or its handles to resize. Drag outside to pan; pinch or use Ctrl / ⌘ + scroll to zoom. Focus canvas to nudge with Arrow keys (Shift for 10px), resize with WASD (D/A for width, S/W for height; Shift for larger steps), +/− to zoom, or 0 to fit.</p>
     </section>
     <aside class="inspector" aria-label="Crop settings">
       <div class="inspector-header"><div><span class="eyebrow">FINE TUNE</span><h2>Inspector</h2></div><span class="inspector-symbol" aria-hidden="true">✳</span></div>
       <section class="panel"><div class="section-title"><h3>Aspect ratio</h3><span>01</span></div><div class="segmented" role="group" aria-label="Aspect ratio"><button data-ratio="free" aria-pressed="true">Free</button><button data-ratio="1" aria-pressed="false">1:1</button><button data-ratio="1.3333333333333333" aria-pressed="false">4:3</button><button data-ratio="1.7777777777777777" aria-pressed="false">16:9</button></div></section>
       <section class="panel"><div class="section-title"><h3>Rotation</h3><span>02</span></div><div class="rotation-buttons"><button id="rotate-left">↶ &nbsp;−90°</button><button id="rotate-right">↷ &nbsp;+90°</button></div><div class="range-heading"><label for="rotation-slider">Fine rotation</label><output id="rotation-value" for="rotation-slider">0°</output></div><input type="range" id="rotation-slider" min="-180" max="180" step="1" value="0" aria-valuetext="0 degrees"><div class="range-labels" aria-hidden="true"><span>−180°</span><span>0°</span><span>+180°</span></div></section>
       <section class="panel"><div class="section-title"><h3>Flip</h3><span>03</span></div><div class="rotation-buttons"><button id="flip-x" aria-pressed="false">↔ &nbsp;Flip X</button><button id="flip-y" aria-pressed="false">↕ &nbsp;Flip Y</button></div></section>
-      <section class="panel preview-panel"><div class="section-title"><h3>Live cropped preview</h3><span class="live"><i></i> LIVE</span></div><div class="preview-wrap"><canvas id="preview-canvas" aria-label="Live cropped preview"></canvas></div><div class="preview-meta"><span>OUTPUT SIZE</span><output id="output-size">—</output></div><button id="download" class="primary">Download PNG <span aria-hidden="true">↓</span></button><output id="status" role="status" aria-live="polite"></output></section>
+      <section class="panel preview-panel"><div class="section-title"><h3>Live cropped preview</h3><span class="live"><i></i> LIVE</span></div><div class="preview-wrap"><canvas id="preview-canvas" role="img" aria-label="Live cropped preview"></canvas></div><div class="preview-meta"><span>OUTPUT SIZE</span><output id="output-size">—</output></div><button id="download" class="primary">Download PNG <span aria-hidden="true">↓</span></button><output id="status" role="status" aria-live="polite"></output></section>
       <p class="footer-note">A little perspective goes a long way. ✳</p>
     </aside>
   </main>

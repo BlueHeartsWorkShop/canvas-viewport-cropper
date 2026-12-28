@@ -68,18 +68,20 @@ export class CropperController {
   private readonly initial: CropState;
   private readonly initialRect: Rect | undefined;
   private readonly listeners = new Set<(state: CropState) => void>();
+  private revision = 0;
 
   constructor(imageSize: Size, options: CropperOptions = {}) {
-    this.imageSize = { ...imageSize };
+    this.imageSize = { width: imageSize.width, height: imageSize.height };
     const minimum = options.minSize ?? 1;
-    this.#minSize = typeof minimum === 'number' ? { width: minimum, height: minimum } : { ...minimum };
+    this.#minSize = typeof minimum === 'number' ? { width: minimum, height: minimum } : { width: minimum.width, height: minimum.height };
     checkSize(imageSize);
     checkSize(this.#minSize, true);
     const { aspectRatio = null, rotation = 0, flipX = false, flipY = false } = options;
     checkRatio(aspectRatio);
     checkRotation(rotation);
     const angle = normalizeAngle(rotation);
-    this.initialRect = options.rect && { ...options.rect };
+    const { rect } = options;
+    this.initialRect = rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
     this.initial = {
       rect: this.selection(this.imageSize, angle, aspectRatio, this.initialRect),
       aspectRatio,
@@ -106,7 +108,7 @@ export class CropperController {
     checkSize(size);
     if (size.width === this.imageSize.width && size.height === this.imageSize.height) return;
     const rect = this.selection(size, this.state.rotation, this.state.aspectRatio);
-    this.imageSize = { ...size };
+    this.imageSize = { width: size.width, height: size.height };
     this.update({ ...this.state, rect }, true);
   }
 
@@ -116,6 +118,7 @@ export class CropperController {
   }
 
   moveBy(dx: number, dy: number): void {
+    checkPoint({ x: dx, y: dy });
     const { rect, rotation } = this.state;
     const moved = { ...rect, x: rect.x + dx, y: rect.y + dy };
     checkPoint(moved);
@@ -123,6 +126,9 @@ export class CropperController {
   }
 
   resizeByHandle(handle: CropHandle, dx: number, dy: number): void {
+    if (!Object.prototype.hasOwnProperty.call(directions, handle)) {
+      throw new RangeError('Invalid crop handle');
+    }
     checkPoint({ x: dx, y: dy });
     const { rect, rotation, aspectRatio } = this.state;
     const direction = directions[handle];
@@ -153,7 +159,8 @@ export class CropperController {
     let width = rect.width + direction.x * dx;
     let height = rect.height + direction.y * dy;
     if (aspectRatio !== null) {
-      minWidth = Math.max(minWidth, minHeight * aspectRatio);
+      const maximum = getMaxInscribedRect(this.imageSize, rotation, aspectRatio);
+      minWidth = Math.min(maximum.width, Math.max(minWidth, minHeight * aspectRatio));
       minHeight = minWidth / aspectRatio;
       if (direction.x === 0) {
         width = height * aspectRatio;
@@ -164,7 +171,6 @@ export class CropperController {
           ? (width + unit * height) / (1 + unit * unit)
           : unit * ((unit * width + height) / (1 + unit * unit));
       }
-      const maximum = getMaxInscribedRect(this.imageSize, rotation, aspectRatio);
       width = Math.max(minWidth, Math.min(width, maximum.width));
       height = width / aspectRatio;
     } else {
@@ -270,6 +276,11 @@ export class CropperController {
       && rect.x === prev.rect.x && rect.y === prev.rect.y
       && rect.width === prev.rect.width && rect.height === prev.rect.height) return;
     this.state = state;
-    for (const listener of this.listeners) listener({ ...state, rect: { ...rect } });
+    const revision = ++this.revision;
+    for (const listener of [...this.listeners]) {
+      if (this.listeners.has(listener)) listener({ ...state, rect: { ...rect } });
+      // A re-entrant update has already delivered newer state to everyone.
+      if (revision !== this.revision) break;
+    }
   }
 }

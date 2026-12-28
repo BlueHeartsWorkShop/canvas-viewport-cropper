@@ -93,5 +93,41 @@ describe('crop export', () => {
     expect(() => cropToCanvas(source, state, { canvas: noContext })).toThrow(/2D canvas context/);
     const failed = { ...target(), toBlob: (callback: BlobCallback) => callback(null) } as unknown as HTMLCanvasElement;
     await expect(cropToBlob(source, state, { canvas: failed })).rejects.toThrow(/encoding failed/);
+    await expect(cropToBlob(source, state, { quality: 1.5 })).rejects.toThrow(RangeError);
+    await expect(cropToDataURL(source, state, { quality: -0.1 })).rejects.toThrow(RangeError);
+    expect(() => cropToCanvas({} as HTMLCanvasElement, state)).toThrow(RangeError);
+
+    // Reused canvas with save/restore should always restore even when drawImage throws.
+    const restore = vi.fn();
+    const save = vi.fn();
+    const setTransform = vi.fn();
+    const clearRect = vi.fn();
+    const throwingCanvas = {
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        save, restore, setTransform, clearRect,
+        scale: vi.fn(), translate: vi.fn(), rotate: vi.fn(),
+        drawImage: () => { throw new Error('tainted'); },
+      }),
+    } as unknown as HTMLCanvasElement;
+    expect(() => cropToCanvas(source, state, { canvas: throwingCanvas })).toThrow(/tainted/);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(setTransform).toHaveBeenCalledWith(1, 0, 0, 1, 0, 0);
+    expect(clearRect).toHaveBeenCalledWith(0, 0, 20, 10);
+    expect(restore).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects dimensions of 2 ** 31 and above but allows 2 ** 31 - 1', () => {
+    const canvas = target() as unknown as HTMLCanvasElement;
+    const sized = (width: number, height: number) => ({ ...state, rect: { x: 0, y: 0, width, height } });
+    expect(() => cropToCanvas(source, sized(2 ** 31, 1), { canvas })).toThrow(/canvas range/);
+    expect(() => cropToCanvas(source, sized(1, 2 ** 31), { canvas })).toThrow(/canvas range/);
+    expect(() => cropToCanvas(source, sized(2 ** 31 - 1, 1), { canvas })).not.toThrow();
+  });
+
+  it.each(['data:,', ''])('rejects the failed data URL %j', async url => {
+    const canvas = { ...target(), toDataURL: () => url } as unknown as HTMLCanvasElement;
+    await expect(cropToDataURL(source, state, { canvas })).rejects.toThrow('Canvas encoding failed');
   });
 });

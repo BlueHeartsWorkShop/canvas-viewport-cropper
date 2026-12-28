@@ -14,26 +14,43 @@ export function radToDeg(radians: number): number {
 }
 
 export function normalizeAngle(degrees: number): number {
+  if (!Number.isFinite(degrees)) throw new RangeError('Rotation must be finite');
   const angle = degrees % 360;
   if (angle <= -180) return angle + 360;
   if (angle > 180) return angle - 360;
   return angle === 0 ? 0 : angle;
 }
 
+function finiteFrame(size: Size, rotation: number) {
+  const frame = imageFrame(size, rotation);
+  if (!Number.isFinite(frame.width) || !Number.isFinite(frame.height)) {
+    throw new RangeError('Dimensions overflow finite numeric bounds');
+  }
+  return frame;
+}
+
 /** The bounding box starts at (0, 0), with the image rotated around its center. */
 export function getRotatedBounds(size: Size, rotation: number): Size {
-  const { width, height } = imageFrame(size, rotation);
+  if (![size.width, size.height, rotation].every(Number.isFinite) || size.width < 0 || size.height < 0) {
+    throw new RangeError('Size must be finite and nonnegative, and rotation must be finite');
+  }
+  const { width, height } = finiteFrame(size, rotation);
   return { width, height };
 }
 
 export function isPointInsideRotatedImage(point: Point, size: Size, rotation: number): boolean {
-  return isRectInsideRotatedImage({ ...point, width: 0, height: 0 }, size, rotation);
+  return isRectInsideRotatedImage({ x: point.x, y: point.y, width: 0, height: 0 }, size, rotation);
 }
 
 export function isRectInsideRotatedImage(rect: Rect, size: Size, rotation: number): boolean {
+  if (![rect.x, rect.y, rect.width, rect.height, size.width, size.height, rotation].every(Number.isFinite)
+    || rect.width < 0 || rect.height < 0 || size.width < 0 || size.height < 0) {
+    return false;
+  }
   const frame = imageFrame(size, rotation);
   const center = imageCoordinates(rectCenter(rect), frame);
-  const extents = getRotatedBounds(rect, rotation);
+  // Not getRotatedBounds: this predicate returns false for an oversized rect instead of throwing.
+  const extents = imageFrame(rect, rotation);
   const epsilon = tolerance(frame.width, frame.height);
   return Math.abs(center.x) + extents.width / 2 <= size.width / 2 + epsilon
     && Math.abs(center.y) + extents.height / 2 <= size.height / 2 + epsilon;
@@ -41,7 +58,11 @@ export function isRectInsideRotatedImage(rect: Rect, size: Size, rotation: numbe
 
 /** Shrink uniformly as needed, then clamp the center in the image's local axes. */
 export function clampRectToRotatedImage(rect: Rect, size: Size, rotation: number): Rect {
-  const frame = imageFrame(size, rotation);
+  if (![rect.x, rect.y, rect.width, rect.height, size.width, size.height, rotation].every(Number.isFinite)
+    || rect.width < 0 || rect.height < 0 || size.width < 0 || size.height < 0) {
+    throw new RangeError('Rectangle, size, and rotation must be finite with nonnegative dimensions');
+  }
+  const frame = finiteFrame(size, rotation);
   const center = imageCoordinates(rectCenter(rect), frame);
   const extents = getRotatedBounds(rect, rotation);
   const scale = Math.min(
@@ -53,7 +74,7 @@ export function clampRectToRotatedImage(rect: Rect, size: Size, rotation: number
   const limitY = Math.max(0, (size.height - extents.height * scale) / 2);
   const x = clamp(center.x, -limitX, limitX);
   const y = clamp(center.y, -limitY, limitY);
-  if (scale === 1 && x === center.x && y === center.y) return { ...rect };
+  if (scale === 1 && x === center.x && y === center.y) return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
   return centeredRect(
     {
       x: frame.cos * x - frame.sin * y + frame.width / 2,
@@ -65,11 +86,15 @@ export function clampRectToRotatedImage(rect: Rect, size: Size, rotation: number
 
 /** Find the maximum-area centered axis-aligned rectangle, optionally with a fixed ratio. */
 export function getMaxInscribedRect(size: Size, rotation: number, aspectRatio?: number | null): Rect {
+  if (![size.width, size.height, rotation].every(Number.isFinite) || size.width < 0 || size.height < 0) {
+    throw new RangeError('Size must be finite and nonnegative, and rotation must be finite');
+  }
   if (aspectRatio != null && (!Number.isFinite(aspectRatio) || aspectRatio <= 0)) {
     throw new RangeError('Aspect ratio must be positive and finite');
   }
-  const frame = imageFrame(size, rotation);
+  const frame = finiteFrame(size, rotation);
   const center = { x: frame.width / 2, y: frame.height / 2 };
+  if (size.width === 0 || size.height === 0) return centeredRect(center, { width: 0, height: 0 });
   const a = Math.abs(frame.cos);
   const b = Math.abs(frame.sin);
   if (aspectRatio != null) {

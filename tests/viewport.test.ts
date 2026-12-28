@@ -22,7 +22,37 @@ describe('wheel and pinch', () => {
   });
 });
 
+class MockDOMSize {
+  get width() { return 80; }
+  get height() { return 80; }
+}
+
+class MockDOMRect {
+  get x() { return 10; }
+  get y() { return 20; }
+  get width() { return 40; }
+  get height() { return 20; }
+}
+
+class MockDOMPoint {
+  constructor(private readonly px: number, private readonly py: number) {}
+  get x() { return this.px; }
+  get y() { return this.py; }
+}
+
 describe('ViewportController', () => {
+  it('accepts objects whose properties are prototype getters', () => {
+    const camera = new ViewportController();
+    camera.fitRect(new MockDOMRect(), new MockDOMSize());
+    expect(camera.getState()).toEqual({ x: -20, y: -20, zoom: 2 });
+    const point = new MockDOMPoint(40, 40);
+    camera.zoomAt(point, 4);
+    expect(camera.getState()).toEqual({ x: -80, y: -80, zoom: 4 });
+    expect(camera.screenToWorld(point)).toEqual({ x: 30, y: 30 });
+    expect(camera.worldToScreen(new MockDOMPoint(30, 30))).toEqual({ x: 40, y: 40 });
+    expect(computePinch(new MockDOMPoint(0, 0), new MockDOMPoint(3, 4)).distance).toBe(5);
+  });
+
   it('pans freely and keeps the world coordinate under the cursor fixed at zoom limits', () => {
     const camera = new ViewportController({ minZoom: 0.5, maxZoom: 4 });
     camera.panBy(-25, 100);
@@ -76,5 +106,33 @@ describe('ViewportController', () => {
     expect(camera.getState()).toEqual({ x: 5, y: 0, zoom: 2 });
     expect(listener).toHaveBeenCalledTimes(1);
     expect(() => new ViewportController({ minZoom: 0 })).toThrow(RangeError);
+  });
+
+  it('validates non-finite wheel, pinch, zoomAt, and fitRect inputs and snapshots listeners', () => {
+    expect(() => normalizeWheel({ deltaX: NaN, deltaY: 0 })).toThrow(RangeError);
+    expect(() => normalizeWheel({ deltaX: 0, deltaY: 1 }, { zoomSensitivity: -1 })).toThrow(RangeError);
+    expect(Number.isFinite(normalizeWheel({ deltaX: 0, deltaY: -1e9 }).zoomFactor)).toBe(true);
+    expect(() => computePinch({ x: NaN, y: 0 }, { x: 1, y: 1 })).toThrow(RangeError);
+    expect(() => computePinch({ x: 0, y: 0 }, { x: 1, y: 1 }, -1)).toThrow(RangeError);
+
+    const camera = new ViewportController();
+    expect(() => camera.zoomAt({ x: NaN, y: 0 }, 1)).toThrow(RangeError);
+    expect(() => camera.fitRect({ x: NaN, y: 0, width: 10, height: 10 }, { width: 100, height: 100 })).toThrow(RangeError);
+
+    const second = vi.fn();
+    let offSecond = () => {};
+    camera.subscribe(() => { offSecond(); });
+    offSecond = camera.subscribe(second);
+    camera.panBy(5, 5);
+    expect(second).not.toHaveBeenCalled();
+  });
+
+  it('never delivers stale state after a re-entrant update', () => {
+    const camera = new ViewportController();
+    const second = vi.fn();
+    camera.subscribe(state => { if (state.y === 0) camera.panBy(0, 7); });
+    camera.subscribe(second);
+    camera.panBy(5, 0);
+    expect(second.mock.calls).toEqual([[{ x: 5, y: 7, zoom: 1 }]]);
   });
 });

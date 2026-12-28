@@ -5,20 +5,33 @@ import type {
 } from './types';
 
 export function normalizeWheel(event: WheelLikeEvent, options: WheelNormalizeOptions = {}): NormalizedWheelEvent {
-  const unit = event.deltaMode === 1 ? (options.lineHeight ?? 16)
-    : event.deltaMode === 2 ? (options.pageHeight ?? 800) : 1;
-  const deltaY = event.deltaY * unit;
+  const lineHeight = options.lineHeight ?? 16;
+  const pageHeight = options.pageHeight ?? 800;
+  const zoomSensitivity = options.zoomSensitivity ?? 0.002;
+  if (![event.deltaX, event.deltaY, lineHeight, pageHeight, zoomSensitivity].every(Number.isFinite)
+    || lineHeight < 0 || pageHeight < 0 || zoomSensitivity < 0) {
+    throw new RangeError('Wheel deltas and normalization options must be finite and nonnegative');
+  }
+  const unit = event.deltaMode === 1 ? lineHeight : event.deltaMode === 2 ? pageHeight : 1;
+  const deltaX = event.deltaX * unit || 0;
+  const deltaY = event.deltaY * unit || 0;
   return {
-    deltaX: event.deltaX * unit,
+    deltaX,
     deltaY,
     isPinch: Boolean(event.ctrlKey || event.metaKey),
-    zoomFactor: Math.exp(-deltaY * (options.zoomSensitivity ?? 0.002)),
+    zoomFactor: Math.exp(clamp(-deltaY * zoomSensitivity, -50, 50)),
   };
 }
 
 export function computePinch(a: Point, b: Point, previous?: number | PinchState): PinchState {
+  if (![a.x, a.y, b.x, b.y].every(Number.isFinite)) {
+    throw new RangeError('Pinch points must be finite');
+  }
   const distance = Math.hypot(b.x - a.x, b.y - a.y);
   const baseline = typeof previous === 'number' ? previous : previous?.distance;
+  if (baseline !== undefined && (!Number.isFinite(baseline) || baseline < 0)) {
+    throw new RangeError('Previous pinch distance must be finite and nonnegative');
+  }
   return {
     center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
     distance,
@@ -32,6 +45,7 @@ export class ViewportController {
   private readonly initial: ViewportState;
   private state: ViewportState;
   private readonly listeners = new Set<(state: ViewportState) => void>();
+  private revision = 0;
 
   constructor(options: ViewportOptions = {}) {
     this.minZoom = options.minZoom ?? 0.0001;
@@ -56,6 +70,9 @@ export class ViewportController {
 
   /** Set an absolute zoom around a point in screen coordinates. */
   zoomAt(point: Point, zoom: number): void {
+    if (![point.x, point.y].every(Number.isFinite) || Number.isNaN(zoom)) {
+      throw new RangeError('Zoom target point must be finite and zoom must not be NaN');
+    }
     const next = clamp(zoom, this.minZoom, this.maxZoom);
     if (next === this.state.zoom) return;
     const world = this.screenToWorld(point);
@@ -76,7 +93,7 @@ export class ViewportController {
 
   fitRect(rect: Rect, viewport: Size, options: FitRectOptions = {}): void {
     const padding = options.padding ?? 0;
-    if (![rect.width, rect.height, viewport.width, viewport.height, padding].every(Number.isFinite)
+    if (![rect.x, rect.y, rect.width, rect.height, viewport.width, viewport.height, padding].every(Number.isFinite)
       || Math.min(rect.width, rect.height, viewport.width, viewport.height, padding) < 0) {
       throw new RangeError('Rectangle, viewport, and padding dimensions must be finite and nonnegative');
     }
@@ -114,6 +131,11 @@ export class ViewportController {
     if (![x, y, zoom].every(Number.isFinite)) throw new RangeError('Viewport state must be finite');
     if (x === this.state.x && y === this.state.y && zoom === this.state.zoom) return;
     this.state = state;
-    for (const listener of this.listeners) listener({ ...state });
+    const revision = ++this.revision;
+    for (const listener of [...this.listeners]) {
+      if (this.listeners.has(listener)) listener({ ...state });
+      // A re-entrant update has already delivered newer state to everyone.
+      if (revision !== this.revision) break;
+    }
   }
 }

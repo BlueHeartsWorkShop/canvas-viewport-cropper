@@ -8,6 +8,18 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+다회차 레드팀 감사에서 도출된 안정성·엣지 케이스·접근성·릴리스 워크플로 결함을 수정했습니다.
+
+### Fixed
+
+- **기하·수치 안전성 (`src/math.ts`)**: 유한·양수 크기/좌표 검증 강화, `isRectInsideRotatedImage`의 음수 사각형 오판 수정, `getRotatedBounds`·`getMaxInscribedRect`·`clampRectToRotatedImage`의 부동소수점 오버플로우(`NaN`/`Infinity`) 시 `RangeError` 가드 추가, `DOMRect`/`DOMPoint` 등 prototype getter 객체를 안전하게 처리하도록 필드 명시 복사 적용.
+- **컨트롤러 견고성 (`src/viewport.ts`, `src/cropper.ts`)**: 핀치 `scale === 0` 및 비유한 입력 방어, 리스너 재진입 상태 변경 시 이전 상태가 역순 전달되지 않도록 revision 기반 알림 가드 추가, `HTMLImageElement`·`ImageBitmap`·`DOMRect` 등 prototype getter 기반 입력 보존.
+- **내보내기 파이프라인 (`src/export.ts`)**: `targetCanvas` 재사용 시 2D 컨텍스트 `save`/`restore`로 상태 오염 방지, 캔버스 크기 상한 `>= 2 ** 31` 거부, `cropToDataURL`이 `"data:,"` 또는 빈 문자열을 반환할 때 `Error('Canvas encoding failed')` 발생.
+- **인터랙티브 데모 및 접근성 (`demo/`)**: `Ctrl`/`Meta`/`Alt` 조합 시 브라우저 단축키 가로채기 방지, `WASD` 키보드 크롭 리사이즈(비율 고정 모서리 대체 경로 포함) 추가, 작은 크롭 박스의 내부 `move` 영역 보장, `deltaY = 50` 경계 불연속 없는 단조 휠/핀치 줌 적용, `devicePixelRatio` 변경 감지 재렌더, 다운로드 중 `aria-disabled`로 키보드 포커스 유지 및 중복 다운로드 방지, ARIA `role`(`group`, `application`, `img`) 보완.
+- **릴리스 워크플로 (`.github/workflows/release.yml`)**: 수동 `workflow_dispatch` 배포 전 원격 태그 커밋 SHA와 `GITHUB_SHA` 일치 검증 추가.
+
 ## [0.1.0] - 2026-12-28
 
 최초 릴리스입니다.
@@ -22,5 +34,6 @@
 - TypeScript 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 - 인터랙티브 Vite 데모.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/releases/tag/v0.1.0

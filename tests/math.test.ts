@@ -21,7 +21,38 @@ function expectCornersInside(rect: Rect, image: Size, angle: number) {
   }
 }
 
+class MockDOMSize {
+  constructor(private readonly w: number, private readonly h: number) {}
+  get width() { return this.w; }
+  get height() { return this.h; }
+}
+
+class MockDOMRect {
+  constructor(private readonly r: Rect) {}
+  get x() { return this.r.x; }
+  get y() { return this.r.y; }
+  get width() { return this.r.width; }
+  get height() { return this.r.height; }
+}
+
+class MockDOMPoint {
+  constructor(private readonly px: number, private readonly py: number) {}
+  get x() { return this.px; }
+  get y() { return this.py; }
+}
+
 describe('rotation geometry', () => {
+  it('accepts objects whose properties are prototype getters', () => {
+    const size = new MockDOMSize(100, 50);
+    expect(isPointInsideRotatedImage(new MockDOMPoint(50, 25), size, 0)).toBe(true);
+    expect(isPointInsideRotatedImage(new MockDOMPoint(101, 25), size, 0)).toBe(false);
+    // Already inside: the unchanged-rect path must still return a plain copy.
+    const inside = { x: 10, y: 10, width: 20, height: 20 };
+    expect(clampRectToRotatedImage(new MockDOMRect(inside), size, 0)).toEqual(inside);
+    expect(clampRectToRotatedImage(new MockDOMRect({ ...inside, x: -5 }), size, 0))
+      .toEqual({ ...inside, x: 0 });
+  });
+
   it('clamps scalars and converts degrees and radians', () => {
     expect([-10, 2, 10].map(value => clamp(value, 0, 4))).toEqual([0, 2, 4]);
     expect(degToRad(180)).toBe(Math.PI);
@@ -90,5 +121,34 @@ describe('rotation geometry', () => {
       const candidate = getMaxInscribedRect(image, angle, i / 10);
       expect(candidate.width * candidate.height).toBeLessThanOrEqual(best.width * best.height + 1e-8);
     }
+  });
+
+  it('rejects negative or non-finite inputs and never reports negative rects as inside', () => {
+    expect(isRectInsideRotatedImage({ x: 1000, y: 1000, width: -5000, height: -5000 }, { width: 100, height: 100 }, 0)).toBe(false);
+    expect(isRectInsideRotatedImage({ x: NaN, y: 0, width: 10, height: 10 }, { width: 100, height: 100 }, 0)).toBe(false);
+    expect(isPointInsideRotatedImage({ x: Infinity, y: 0 }, { width: 100, height: 100 }, 0)).toBe(false);
+    expect(() => normalizeAngle(Infinity)).toThrow(RangeError);
+    expect(() => getRotatedBounds({ width: -1, height: 10 }, 0)).toThrow(RangeError);
+    expect(() => clampRectToRotatedImage({ x: 0, y: 0, width: -5, height: 10 }, { width: 100, height: 100 }, 0)).toThrow(RangeError);
+    expect(() => getMaxInscribedRect({ width: 100, height: NaN }, 0)).toThrow(RangeError);
+    const degenerate = getMaxInscribedRect({ width: 0, height: 100 }, 30);
+    expect(degenerate.width).toBe(0);
+    expect(degenerate.height).toBe(0);
+    expect(degenerate.x).toBeCloseTo(25);
+    expect(degenerate.y).toBeCloseTo(50 * Math.cos(degToRad(30)));
+  });
+
+  it('throws instead of returning non-finite geometry when dimensions overflow', () => {
+    const huge = { width: 1.5e308, height: 1.5e308 };
+    const image = { width: 100, height: 100 };
+    const unit = { x: 0, y: 0, width: 1, height: 1 };
+    const oversized = { x: 0, y: 0, ...huge };
+    const message = 'Dimensions overflow finite numeric bounds';
+    expect(() => getRotatedBounds(huge, 45)).toThrow(message);
+    expect(() => getMaxInscribedRect(huge, 45)).toThrow(message);
+    expect(() => getMaxInscribedRect(huge, 45, 1)).toThrow(message);
+    expect(() => clampRectToRotatedImage(unit, huge, 45)).toThrow(message);
+    expect(() => clampRectToRotatedImage(oversized, image, 45)).toThrow(message);
+    expect(isRectInsideRotatedImage(oversized, image, 45)).toBe(false);
   });
 });

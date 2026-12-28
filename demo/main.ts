@@ -163,6 +163,15 @@ function drawPreview() {
   }
 }
 
+/** A resolution query matches one ratio only, so re-arm it after every change. */
+function watchDpr() {
+  if (typeof window.matchMedia !== 'function') return;
+  window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => {
+    requestRender();
+    watchDpr();
+  }, { once: true });
+}
+
 // State synchronisation ------------------------------------------------------
 
 function report(error: unknown, fallback: string) {
@@ -268,18 +277,20 @@ function hitTest(point: Point, pointerType: string): Target {
   let nearest: CropHandle | undefined;
   let distance = Infinity;
   const reach = pointerType === 'touch' ? 22 : HANDLE_SIZE;
+  const inside = point.x >= crop.x && point.x <= crop.x + crop.width
+    && point.y >= crop.y && point.y <= crop.y + crop.height;
+  // Inside the box, shrink the handles so small crops keep a central area for moving.
+  const reachX = inside ? Math.min(reach, crop.width / 4) : reach;
+  const reachY = inside ? Math.min(reach, crop.height / 4) : reach;
   for (const [handle, position] of handlePoints(crop)) {
     const dx = Math.abs(point.x - position.x);
     const dy = Math.abs(point.y - position.y);
-    if (dx <= reach && dy <= reach && Math.hypot(dx, dy) < distance) {
+    if (dx <= reachX && dy <= reachY && Math.hypot(dx, dy) < distance) {
       nearest = handle;
       distance = Math.hypot(dx, dy);
     }
   }
-  if (nearest) return nearest;
-  const inside = point.x >= crop.x && point.x <= crop.x + crop.width
-    && point.y >= crop.y && point.y <= crop.y + crop.height;
-  return inside ? 'move' : 'pan';
+  return nearest ?? (inside ? 'move' : 'pan');
 }
 
 function startDrag(id: number, point: Point, target: Target) {
@@ -325,7 +336,7 @@ canvas.addEventListener('pointermove', event => {
     const next = currentPinch(pinch);
     if (!next) return;
     camera.panBy(next.center.x - pinch.center.x, next.center.y - pinch.center.y);
-    camera.zoomBy(next.scale, next.center);
+    if (next.scale > 0) camera.zoomBy(next.scale, next.center);
     pinch = next;
     return;
   }
@@ -364,11 +375,13 @@ canvas.addEventListener('lostpointercapture', release);
 
 canvas.addEventListener('wheel', event => {
   event.preventDefault();
-  // Trackpad pinches arrive as small Ctrl+wheel pixel deltas and need a stronger response.
-  const trackpadPinch = event.ctrlKey && event.deltaMode === 0 && Math.abs(event.deltaY) < 50;
+  // Trackpad pinches arrive as small Ctrl+wheel pixel deltas and need a stronger response:
+  // 0.01 per pixel up to 20px, then the default 0.002, so the zoom curve stays continuous.
+  const delta = Math.abs(event.deltaY);
+  const boost = event.ctrlKey && event.deltaMode === 0 && delta > 0;
   camera.applyWheel(event, pointerPosition(event), {
     mode: 'auto',
-    ...(trackpadPinch ? { zoomSensitivity: 0.01 } : {}),
+    ...(boost ? { zoomSensitivity: 0.002 + 0.008 * Math.min(delta, 20) / delta } : {}),
   });
 }, { passive: false });
 
@@ -436,7 +449,13 @@ fileInput.addEventListener('change', () => {
   image.src = url;
 });
 
-onClick('#download', async () => {
+const downloadButton = element<HTMLButtonElement>('#download');
+let downloading = false;
+
+downloadButton.addEventListener('click', async () => {
+  if (downloading) return;
+  downloading = true;
+  downloadButton.setAttribute('aria-disabled', 'true'); // `disabled` would drop focus.
   const state = cropper.getState();
   status.textContent = 'Preparing PNG…';
   try {
@@ -450,6 +469,50 @@ onClick('#download', async () => {
     status.textContent = `Downloading crop.png (${outputDimensions(state.rect)} px)`;
   } catch (error) {
     report(error, 'Crop export failed.');
+  } finally {
+    downloading = false;
+    downloadButton.removeAttribute('aria-disabled');
+  }
+});
+
+/** Grow from one edge; if the image boundary blocks it, try the opposite edge, then the corners. */
+function grow(handle: 'e' | 's', opposite: 'w' | 'n', step: number) {
+  const horizontal = handle === 'e';
+  const size = () => cropper.getState().rect[horizontal ? 'width' : 'height'];
+  const before = size();
+  cropper.resizeByHandle(handle, horizontal ? step : 0, horizontal ? 0 : step);
+  // The tolerance ignores floating-point noise from a fully clamped resize.
+  if (size() - before < 1e-6) {
+    cropper.resizeByHandle(opposite, horizontal ? -step : 0, horizontal ? 0 : -step);
+  }
+  const { aspectRatio } = cropper.getState();
+  if (aspectRatio === null) return;
+  // With a locked ratio an edge grows both axes around its center; a corner may still have room.
+  const dx = horizontal ? step : step * aspectRatio;
+  const dy = horizontal ? step / aspectRatio : step;
+  for (const [corner, sx, sy] of [['se', 1, 1], ['sw', -1, 1], ['ne', 1, -1], ['nw', -1, -1]] as const) {
+    if (size() - before >= 1e-6) return;
+    cropper.resizeByHandle(corner, sx * dx, sy * dy);
+  }
+}
+
+canvas.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return; // Leave browser shortcuts alone.
+  const step = event.shiftKey ? 10 : 1;
+  switch (event.code) {
+    case 'KeyD': event.preventDefault(); grow('e', 'w', step); return;
+    case 'KeyA': event.preventDefault(); cropper.resizeByHandle('e', -step, 0); return;
+    case 'KeyS': event.preventDefault(); grow('s', 'n', step); return;
+    case 'KeyW': event.preventDefault(); cropper.resizeByHandle('s', 0, -step); return;
+  }
+  switch (event.key) {
+    case 'ArrowLeft': event.preventDefault(); cropper.moveBy(-step, 0); break;
+    case 'ArrowRight': event.preventDefault(); cropper.moveBy(step, 0); break;
+    case 'ArrowUp': event.preventDefault(); cropper.moveBy(0, -step); break;
+    case 'ArrowDown': event.preventDefault(); cropper.moveBy(0, step); break;
+    case '+': case '=': event.preventDefault(); zoomFromCenter(1.25); break;
+    case '-': event.preventDefault(); zoomFromCenter(0.8); break;
+    case '0': event.preventDefault(); fit(); break;
   }
 });
 
@@ -461,6 +524,7 @@ camera.subscribe(() => {
 });
 loadSample();
 syncZoom();
+watchDpr();
 
 new ResizeObserver(() => {
   const previous = view;

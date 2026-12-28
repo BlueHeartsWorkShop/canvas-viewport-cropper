@@ -18,7 +18,42 @@ function anchor(rect: Rect, handle: CropHandle) {
   return { x: rect.x + (1 - x) * rect.width / 2, y: rect.y + (1 - y) * rect.height / 2 };
 }
 
+class MockDOMSize {
+  constructor(private readonly w: number, private readonly h: number) {}
+  get width() { return this.w; }
+  get height() { return this.h; }
+}
+
+class MockDOMRect {
+  constructor(private readonly r: Rect) {}
+  get x() { return this.r.x; }
+  get y() { return this.r.y; }
+  get width() { return this.r.width; }
+  get height() { return this.r.height; }
+}
+
 describe('CropperController', () => {
+  it('copies prototype getters from constructor inputs', () => {
+    const cropper = new CropperController(new MockDOMSize(240, 180), {
+      rect: new MockDOMRect(initial), minSize: new MockDOMSize(30, 25),
+    });
+    expect(cropper.getImageSize()).toEqual(image);
+    expect(cropper.getState().rect).toEqual(initial);
+    cropper.resizeByHandle('se', -1e4, -1e4);
+    expect(cropper.getState().rect).toMatchObject({ width: 30, height: 25 });
+    cropper.reset();
+    expect(cropper.getState().rect).toEqual(initial);
+  });
+
+  it('copies prototype getters in setImageSize and setRect', () => {
+    const cropper = new CropperController(image);
+    cropper.setImageSize(new MockDOMSize(120, 90));
+    expect(cropper.getImageSize()).toEqual({ width: 120, height: 90 });
+    expect(cropper.getState().rect).toEqual({ x: 0, y: 0, width: 120, height: 90 });
+    cropper.setRect(new MockDOMRect({ x: 10, y: 20, width: 30, height: 40 }));
+    expect(cropper.getState().rect).toEqual({ x: 10, y: 20, width: 30, height: 40 });
+  });
+
   it.each(handles)('resizes %s and preserves its opposite anchor', handle => {
     const cropper = new CropperController(image, { rect: initial, minSize: 20 });
     const { x, y } = directions(handle);
@@ -118,5 +153,28 @@ describe('CropperController', () => {
     expect(() => cropper.setRect({ x: 0, y: 0, width: -1, height: 1 })).toThrow(RangeError);
     expect(cropper.getImageSize()).toEqual(image);
     expect(cropper.getState()).toEqual(before);
+  });
+
+  it('rejects invalid runtime handles and non-finite deltas, and snapshots listeners safely', () => {
+    const cropper = new CropperController(image, { rect: initial });
+    expect(() => cropper.resizeByHandle('invalid' as CropHandle, 10, 10)).toThrow(RangeError);
+    expect(() => cropper.moveBy(NaN, 0)).toThrow(RangeError);
+
+    const second = vi.fn();
+    let offSecond = () => {};
+    cropper.subscribe(() => { offSecond(); });
+    offSecond = cropper.subscribe(second);
+    cropper.toggleFlipX();
+    expect(second).not.toHaveBeenCalled();
+  });
+
+  it('never delivers stale state after a re-entrant update', () => {
+    const cropper = new CropperController(image, { rect: initial });
+    const second = vi.fn();
+    cropper.subscribe(state => { if (!state.flipY) cropper.toggleFlipY(); });
+    cropper.subscribe(second);
+    cropper.toggleFlipX();
+    expect(second.mock.calls).toEqual([[cropper.getState()]]);
+    expect(cropper.getState()).toMatchObject({ flipX: true, flipY: true });
   });
 });
