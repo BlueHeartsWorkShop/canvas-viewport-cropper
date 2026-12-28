@@ -4,6 +4,37 @@
   "type": "module",
   "license": "MIT",
   "description": "Zero-dependency 2D infinite zoom/pan viewport camera and non-destructive image cropper for Canvas and TypeScript",
+  "keywords": [
+    "canvas",
+    "html5-canvas",
+    "viewport",
+    "camera",
+    "zoom",
+    "pan",
+    "pinch-zoom",
+    "image-cropper",
+    "cropper",
+    "non-destructive",
+    "rotation",
+    "flip",
+    "offscreen-canvas",
+    "2d-geometry",
+    "typescript",
+    "zero-dependency",
+    "esm"
+  ],
+  "homepage": "https://blueheartsworkshop.github.io/canvas-viewport-cropper/",
+  "bugs": {
+    "url": "https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper.git"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,7 +51,6 @@
     }
   },
   "files": ["dist", "README.md", "README.ko.md", "LICENSE"],
-  "repository": "https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper",
   "packageManager": "pnpm@10.34.0",
   "scripts": {
     "build": "tsup",
@@ -30,6 +60,7 @@
     "dev": "vite --config demo/vite.config.ts",
     "build:demo": "vite build --config demo/vite.config.ts"
   },
+  "dependencies": {},
   "devDependencies": {
     "typescript": "^5.8.0",
     "tsup": "^8.4.0",

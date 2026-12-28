@@ -1,0 +1,78 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to npm and create a GitHub release (unchecked = dry run)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Require main for a live release
+        if: ${{ inputs.publish && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Live releases must run from main."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      # No registry-url and no token: npm authenticates through OIDC Trusted Publishing.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: npm install -g npm@latest
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm build:demo
+      - name: ESM and CJS export smoke test
+        run: |
+          node --input-type=module -e "const m = await import('canvas-viewport-cropper'); for (const k of ['ViewportController', 'CropperController', 'cropToCanvas', 'cropToBlob', 'cropToDataURL']) if (typeof m[k] !== 'function') throw new Error('ESM export missing: ' + k);"
+          node -e "const m = require('canvas-viewport-cropper'); for (const k of ['ViewportController', 'CropperController', 'cropToCanvas', 'cropToBlob', 'cropToDataURL']) if (typeof m[k] !== 'function') throw new Error('CJS export missing: ' + k);"
+      # Fail before publishing if the release notes or the tag would be a problem afterwards.
+      - name: Prepare release notes
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          awk -v header="## [$VERSION]" '
+            index($0, header) == 1 { found = 1; next }
+            found && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            echo "::error::CHANGELOG.md has no notes for $VERSION."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Require an unused tag
+        if: ${{ inputs.publish }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION"; then
+            echo "::error::Tag v$VERSION already exists."
+            exit 1
+          fi
+      - name: Publish dry run
+        if: ${{ !inputs.publish }}
+        run: npm publish --access public --dry-run
+      - name: Publish to npm
+        if: ${{ inputs.publish }}
+        run: npm publish --access public --provenance
+      - name: Tag and create GitHub release
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag "v$VERSION"
+          git push origin "refs/tags/v$VERSION"
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
