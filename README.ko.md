@@ -97,7 +97,7 @@ canvas.addEventListener('pointermove', event => {
   if (a && b && pinch) {
     const next = computePinch(a, b, pinch);
     camera.panBy(next.center.x - pinch.center.x, next.center.y - pinch.center.y);
-    camera.zoomBy(next.scale, next.center);
+    if (next.scale > 0) camera.zoomBy(next.scale, next.center);
     pinch = next;
   } else {
     camera.panBy(point.x - previous.x, point.y - previous.y);
@@ -110,6 +110,7 @@ const release = (event: PointerEvent) => {
 };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('lostpointercapture', release);
 
 camera.fitRect({ x: 0, y: 0, width: 100, height: 100 }, { width: canvas.width, height: canvas.height }, { padding: 24 });
 // 뷰를 해제할 때 unsubscribe()를 호출하세요.

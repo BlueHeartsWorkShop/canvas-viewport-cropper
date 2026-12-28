@@ -127,6 +127,26 @@ describe('ViewportController', () => {
     expect(second).not.toHaveBeenCalled();
   });
 
+  it('fitRect accepts negative rect.x/rect.y and 0 viewport dimensions', () => {
+    const camera = new ViewportController({ minZoom: 0.1, maxZoom: 10 });
+    // Negative rect.x/rect.y are permitted (only finite check)
+    camera.fitRect({ x: -10, y: -20, width: 40, height: 20 }, { width: 100, height: 100 });
+    expect(camera.getState()).toEqual({ x: 25, y: 75, zoom: 2.5 });
+    // 0 viewport dimensions are permitted
+    camera.fitRect({ x: 0, y: 0, width: 40, height: 20 }, { width: 0, height: 0 });
+    expect(camera.getState()).toEqual({ x: -2, y: -1, zoom: 0.1 });
+  });
+
+  it('zoomAt and zoomBy accept negative/zero point coordinates', () => {
+    const camera = new ViewportController({ minZoom: 0.1, maxZoom: 10 });
+    // zoomAt accepts negative point coordinates
+    camera.zoomAt({ x: -50, y: -30 }, 2);
+    expect(camera.getState().zoom).toBe(2);
+    // zoomBy accepts negative point coordinates (factor must be non-negative)
+    camera.zoomBy(2, { x: -10, y: 0 });
+    expect(camera.getState().zoom).toBe(4);
+  });
+
   it('never delivers stale state after a re-entrant update', () => {
     const camera = new ViewportController();
     const second = vi.fn();

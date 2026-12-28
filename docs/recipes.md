@@ -119,6 +119,7 @@ export function attachCropView(canvas: HTMLCanvasElement, image: HTMLImageElemen
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('lostpointercapture', up);
   canvas.addEventListener('wheel', wheel, { passive: false });
   const stopCamera = camera.subscribe(render);
   const stopCropper = cropper.subscribe(render);
@@ -136,6 +137,7 @@ export function attachCropView(canvas: HTMLCanvasElement, image: HTMLImageElemen
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up);
       canvas.removeEventListener('pointercancel', up);
+      canvas.removeEventListener('lostpointercapture', up);
       canvas.removeEventListener('wheel', wheel);
     },
   };
@@ -162,6 +164,8 @@ export function CropEditor({ src, onExport }: { src: string; onExport: (blob: Bl
       if (cancelled || !canvasRef.current) return;
       view = attachCropView(canvasRef.current, image);
       setEditor({ view, image });
+    }).catch((error) => {
+      if (!cancelled) console.error(error);
     });
     return () => {
       cancelled = true;
@@ -202,7 +206,12 @@ let disposed = false;
 
 onMounted(async () => {
   image.src = props.src;
-  await image.decode();
+  try {
+    await image.decode();
+  } catch (error) {
+    if (!disposed) console.error(error);
+    return;
+  }
   if (!disposed && canvas.value) view.value = attachCropView(canvas.value, image);
 });
 onBeforeUnmount(() => {
@@ -244,6 +253,8 @@ Keep controllers in `shallowRef`, not `ref`: `CropperController` has private fie
       if (cancelled) return;
       view = attachCropView(canvas, image);
       editor = { view, image };
+    }).catch((error) => {
+      if (!cancelled) console.error(error);
     });
     return () => {
       cancelled = true;

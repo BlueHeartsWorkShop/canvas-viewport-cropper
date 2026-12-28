@@ -106,11 +106,11 @@ class ViewportController {
 | `zoomAt` | Sets an **absolute** zoom (clamped), keeping the world point under `point` fixed. |
 | `zoomBy` | Multiplies the zoom. `point` defaults to `{ x: 0, y: 0 }`. Throws `RangeError` for a negative or `NaN` factor. |
 | `applyWheel` | `'auto'` zooms when Ctrl or Meta is held and otherwise pans by the negated deltas. |
-| `fitRect` | Centers the world rectangle in the viewport at the largest zoom that fits inside `padding`, within the zoom limits. Throws `RangeError` for negative or non-finite input. |
+| `fitRect` | Centers the world rectangle in the viewport at the largest zoom that fits inside `padding`, within the zoom limits. Throws `RangeError` for non-finite inputs or negative `rect` width/height, `viewport` width/height, or `padding`; zero sizes and negative `rect` x/y coordinates are permitted. |
 | `reset` | Returns to the initial state. |
 | `subscribe` | Called with a copy of the state after every actual change; not called on registration. If a listener mutates controller state re-entrantly, the superseded emission stops so later listeners never receive stale state out of order. |
 
-Methods that would produce a non-finite state throw `RangeError`. Non-finite or non-positive sizes and coordinates throw `RangeError`; this includes DOM-style objects passed for `Size`, `Rect`, or `Point`. Extreme rotated dimensions that overflow finite bounds throw `RangeError` in `getRotatedBounds`, `getMaxInscribedRect`, and `clampRectToRotatedImage`.
+Methods that would produce a non-finite state throw `RangeError`. Negative or zero coordinates (including deltas and points) and zero sizes are permitted except where explicitly required: `CropperController` requires positive `imageSize` and positive `aspectRatio` when non-null; export functions require positive source/crop dimensions and scale. Non-finite values and negative dimensions throw `RangeError`; this includes DOM-style objects passed for `Size`, `Rect`, or `Point`. Extreme rotated dimensions that overflow finite bounds throw `RangeError` in `getRotatedBounds`, `getMaxInscribedRect`, and `clampRectToRotatedImage`.
 
 Prototype-getter DOM objects such as `HTMLImageElement`, `ImageBitmap`, `HTMLCanvasElement`, `DOMRect`, and `DOMPoint` are accepted wherever `Size`, `Rect`, or `Point` is expected. Required fields are copied explicitly, so prototype getters are read safely.
 
@@ -151,11 +151,11 @@ Coordinates are relative to the top-left of the rotated bounding box. See [Geome
 
 | Member | Behavior |
 | --- | --- |
-| `constructor` | Throws `RangeError` for non-positive image dimensions, a negative or non-finite minimum size, a non-positive ratio, or a non-finite rotation. |
+| `constructor` | Throws `RangeError` for non-positive image dimensions, a negative or non-finite minimum size, a non-positive ratio, or a non-finite rotation. `imageSize` requires positive finite dimensions; `minSize` permits `0`. |
 | `getState` / `getImageSize` | Return copies. |
 | `getRotatedBounds` | Bounding box of the image at the current rotation. |
-| `setImageSize` | Selects the largest inscribed rectangle for the new size, keeping ratio, rotation, and flip. No-op for the same size. |
-| `setRect` | Applies minimum size and ratio, then fits the rectangle inside the image. |
+| `setImageSize` | Selects the largest inscribed rectangle for the new size, keeping ratio, rotation, and flip. No-op for the same size. `imageSize` requires positive finite dimensions. |
+| `setRect` | Applies minimum size and ratio, then fits the rectangle inside the image. `setRect` (and `options.rect`) permits `0` dimensions and negative coordinates (throws `RangeError` for non-finite values or negative dimensions). |
 | `moveBy` | Translates and clamps to the image. |
 | `resizeByHandle` | Drags one of 8 handles by a delta from the current rectangle. |
 | `setAspectRatio` | Locks `width / height`; `null` unlocks and keeps the current rectangle. |
@@ -218,4 +218,6 @@ function getMaxInscribedRect(size: Size, rotation: number, aspectRatio?: number 
 - Containment tests include the boundary, with a small floating-point tolerance.
 - `clampRectToRotatedImage` returns a new rectangle: shrunk uniformly if needed, then moved inside.
 - `getMaxInscribedRect` returns the maximum-area centered rectangle and throws `RangeError` for a non-positive or non-finite ratio.
-- These low-level functions expect valid, finite sizes; unlike the controllers, most do not validate input.
+- `clamp`, `degToRad`, and `radToDeg` are scalar helpers and do not validate inputs.
+- `normalizeAngle`, `getRotatedBounds`, `clampRectToRotatedImage`, and `getMaxInscribedRect` validate inputs and throw `RangeError` on non-finite values, negative dimensions, non-positive `aspectRatio`, or rotated dimensions that overflow finite numeric bounds (zero dimensions and negative coordinates are permitted).
+- `isPointInsideRotatedImage` and `isRectInsideRotatedImage` validate inputs and return `false` (never throw) for non-finite values, negative dimensions, or overflowing rotated bounds.

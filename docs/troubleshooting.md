@@ -268,9 +268,20 @@ canvas.addEventListener('touchmove', (event) => {
   if (event.touches.length !== 2) return;
   event.preventDefault();
   const [a, b] = [...event.touches];
-  previous = computePinch({ x: a.clientX, y: a.clientY }, { x: b.clientX, y: b.clientY }, previous);
-  viewport.zoomBy(previous.scale, previous.center);
+  if (!a || !b) return;
+  const rect = canvas.getBoundingClientRect();
+  const next = computePinch(
+    { x: a.clientX - rect.left, y: a.clientY - rect.top },
+    { x: b.clientX - rect.left, y: b.clientY - rect.top },
+    previous,
+  );
+  if (next.scale > 0) viewport.zoomBy(next.scale, next.center);
+  previous = next;
 }, { passive: false });
+
+const resetPinch = () => { previous = undefined; };
+canvas.addEventListener('touchend', resetPinch);
+canvas.addEventListener('touchcancel', resetPinch);
 
 console.log(normalizeWheel({ deltaX: 0, deltaY: -100, deltaMode: 0, ctrlKey: true }).isPinch);
 ```

@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+### Fixed
+
+- **Documentation & examples (`README.md`, `docs/`)**: guarded `camera.zoomBy` with `next.scale > 0` and added `lostpointercapture` cleanup in README and `attachCropView` recipes, added `.catch()` handling and early `return` on failed `image.decode()` in framework recipes, fixed `touchmove` pinch example in `docs/troubleshooting.md` (canvas-relative coordinates, `noUncheckedIndexedAccess` guard, `next.scale > 0`, `touchend`/`touchcancel` reset), and aligned `docs/api.md` `RangeError` semantics with implementation across EN/KO docs.
+- **Tests (`tests/`)**: added regression tests in `tests/cropper.test.ts`, `tests/math.test.ts`, and `tests/viewport.test.ts`.
+
 ## [0.1.1] - 2026-12-28
 
 Hardening, edge-case, accessibility, and release workflow fixes from multi-round red-team audits.
@@ -34,6 +41,7 @@ Initial release.
 - ESM and CommonJS builds with TypeScript declarations and no runtime dependencies.
 - Interactive Vite demo.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/releases/tag/v0.1.0

@@ -8,6 +8,13 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+### Fixed
+
+- **문서 및 예제 (`README.ko.md`, `docs/`)**: README와 `attachCropView` 레시피에 `next.scale > 0` 핀치 가드 및 `lostpointercapture` 정리를 추가하고, 프레임워크 레시피의 `image.decode()` 실패 시 `.catch()` 및 조기 `return`을 보완했으며, `docs/troubleshooting.ko.md`의 `touchmove` 핀치 예제(캔버스 기준 좌표, `noUncheckedIndexedAccess` 가드, `next.scale > 0`, `touchend`/`touchcancel` 초기화)를 수정하고 `docs/api.ko.md`의 `RangeError` 설명을 구현과 일치시켰습니다(영/한 동기화).
+- **테스트 (`tests/`)**: `tests/cropper.test.ts`, `tests/math.test.ts`, `tests/viewport.test.ts`에 회귀 테스트를 추가했습니다.
+
 ## [0.1.1] - 2026-12-28
 
 다회차 레드팀 감사에서 도출된 안정성·엣지 케이스·접근성·릴리스 워크플로 결함을 수정했습니다.
@@ -34,6 +41,7 @@
 - TypeScript 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 - 인터랙티브 Vite 데모.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/releases/tag/v0.1.0

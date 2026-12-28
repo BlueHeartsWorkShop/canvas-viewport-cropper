@@ -138,6 +138,28 @@ describe('rotation geometry', () => {
     expect(degenerate.y).toBeCloseTo(50 * Math.cos(degToRad(30)));
   });
 
+  it('getRotatedBounds permits 0 dimensions', () => {
+    expect(getRotatedBounds({ width: 0, height: 100 }, 0)).toEqual({ width: 0, height: 100 });
+    expect(getRotatedBounds({ width: 100, height: 0 }, 0)).toEqual({ width: 100, height: 0 });
+    expect(getRotatedBounds({ width: 0, height: 0 }, 0)).toEqual({ width: 0, height: 0 });
+  });
+
+  it('clampRectToRotatedImage permits 0 dimensions and negative coordinates', () => {
+    // 0 dimensions
+    expect(clampRectToRotatedImage({ x: 0, y: 0, width: 0, height: 10 }, { width: 100, height: 100 }, 0))
+      .toEqual({ x: 0, y: 0, width: 0, height: 10 });
+    // negative x/y with positive dimensions
+    expect(clampRectToRotatedImage({ x: -10, y: -20, width: 50, height: 50 }, { width: 100, height: 100 }, 0))
+      .toEqual({ x: 0, y: 0, width: 50, height: 50 });
+  });
+
+  it('isRectInsideRotatedImage permits 0 dimensions and negative coordinates', () => {
+    // 0 width/height rect inside bounds
+    expect(isRectInsideRotatedImage({ x: 0, y: 0, width: 0, height: 0 }, { width: 100, height: 100 }, 0)).toBe(true);
+    // negative x/y does not throw; returns false when outside image bounds
+    expect(isRectInsideRotatedImage({ x: -10, y: -20, width: 50, height: 50 }, { width: 100, height: 100 }, 0)).toBe(false);
+  });
+
   it('throws instead of returning non-finite geometry when dimensions overflow', () => {
     const huge = { width: 1.5e308, height: 1.5e308 };
     const image = { width: 100, height: 100 };

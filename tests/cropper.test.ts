@@ -155,6 +155,22 @@ describe('CropperController', () => {
     expect(cropper.getState()).toEqual(before);
   });
 
+  it('permits minSize: 0 in constructor', () => {
+    const cropper = new CropperController(image, { minSize: 0 });
+    expect(cropper.getState().rect.width).toBeGreaterThan(0);
+    expect(cropper.getState().rect.height).toBeGreaterThan(0);
+  });
+
+  it('setRect permits 0 width/height and negative x/y', () => {
+    const cropper = new CropperController(image, { minSize: 0 });
+    // 0 width and height
+    cropper.setRect({ x: 0, y: 0, width: 0, height: 0 });
+    expect(cropper.getState().rect).toEqual({ x: 0, y: 0, width: 0, height: 0 });
+    // negative x and y are permitted and clamped inside image bounds
+    cropper.setRect({ x: -5, y: -10, width: 100, height: 100 });
+    expect(cropper.getState().rect).toEqual({ x: 0, y: 0, width: 100, height: 100 });
+  });
+
   it('rejects invalid runtime handles and non-finite deltas, and snapshots listeners safely', () => {
     const cropper = new CropperController(image, { rect: initial });
     expect(() => cropper.resizeByHandle('invalid' as CropHandle, 10, 10)).toThrow(RangeError);
