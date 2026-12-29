@@ -10,7 +10,7 @@ English | [한국어](https://github.com/BlueHeartsWorkShop/canvas-viewport-crop
 
 A zero-runtime-dependency TypeScript library for an infinite 2D Canvas camera and non-destructive image cropping. It manages state and geometry; you keep full control of rendering and input.
 
-**Guides:** [API reference](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.md) · [Geometry](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.md) · [Recipes](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.md) · [Releasing](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.md) · [Comparison](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/comparison.md) · [Troubleshooting](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/troubleshooting.md) · [Changelog](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
+**Guides:** [API reference](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.md) · [YAML Preset Spec](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/yaml-spec.md) · [Geometry](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/geometry.md) · [Recipes](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/recipes.md) · [Releasing](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/releasing.md) · [Comparison](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/comparison.md) · [Troubleshooting](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/troubleshooting.md) · [Changelog](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
 
 ## Features
 
@@ -20,6 +20,7 @@ A zero-runtime-dependency TypeScript library for an infinite 2D Canvas camera an
 - Arbitrary-angle rotation and horizontal/vertical flip
 - The selection always stays inside the rotated image
 - Export to HTML canvas, `OffscreenCanvas`, `Blob`, or data URL
+- Declarative JSON/YAML preset validation and resolution via `canvas-viewport-cropper/spec` ([YAML Preset Spec](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/yaml-spec.md), [JSON Schema](https://blueheartsworkshop.github.io/canvas-viewport-cropper/schema/cropper-preset.schema.json))
 - Framework-agnostic, ESM and CommonJS builds, type declarations included
 
 ## Quick start

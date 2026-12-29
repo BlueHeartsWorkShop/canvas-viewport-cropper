@@ -23,6 +23,9 @@ const rotationValue = element<HTMLOutputElement>('#rotation-value');
 const zoomValue = element<HTMLOutputElement>('#zoom');
 const outputSize = element<HTMLOutputElement>('#output-size');
 const status = element<HTMLOutputElement>('#status');
+const yamlPreview = element<HTMLElement>('#yaml-preview');
+const yamlStatus = element<HTMLOutputElement>('#yaml-status');
+const copyYamlButton = element<HTMLButtonElement>('#copy-yaml');
 const flipXButton = element<HTMLButtonElement>('#flip-x');
 const flipYButton = element<HTMLButtonElement>('#flip-y');
 const ratioButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-ratio]')];
@@ -189,7 +192,37 @@ function syncRotation(rotation: number) {
   slider.setAttribute('aria-valuetext', `${shown} degrees`);
 }
 
-function syncControls({ rotation, aspectRatio, flipX, flipY }: CropState) {
+function formatAspectRatioYaml(ratio: number | null): string | undefined {
+  if (ratio === null) return undefined;
+  if (Math.abs(ratio - 1) < 1e-6) return '"1:1"';
+  if (Math.abs(ratio - 4 / 3) < 1e-6) return '"4:3"';
+  if (Math.abs(ratio - 16 / 9) < 1e-6) return '"16:9"';
+  return Number(ratio.toFixed(4)).toString();
+}
+
+function buildPresetYaml(state: CropState): string {
+  const ratioLine = formatAspectRatioYaml(state.aspectRatio);
+  return [
+    '# yaml-language-server: $schema=https://blueheartsworkshop.github.io/canvas-viewport-cropper/schema/cropper-preset.schema.json',
+    'version: 1',
+    'name: studio-preset',
+    'viewport:',
+    '  minZoom: 0.02',
+    '  maxZoom: 32',
+    'fit:',
+    `  padding: ${FIT_PADDING}`,
+    ...(ratioLine ? [`aspectRatio: ${ratioLine}`] : []),
+    'export:',
+    '  format: image/png',
+  ].join('\n');
+}
+
+function syncYaml(state: CropState) {
+  yamlPreview.textContent = buildPresetYaml(state);
+}
+
+function syncControls(state: CropState) {
+  const { rotation, aspectRatio, flipX, flipY } = state;
   syncRotation(rotation);
   for (const button of ratioButtons) {
     const ratio = button.dataset.ratio === 'free' ? null : Number(button.dataset.ratio);
@@ -197,6 +230,7 @@ function syncControls({ rotation, aspectRatio, flipX, flipY }: CropState) {
   }
   flipXButton.setAttribute('aria-pressed', String(flipX));
   flipYButton.setAttribute('aria-pressed', String(flipY));
+  syncYaml(state);
 }
 
 function syncZoom() {
@@ -409,6 +443,15 @@ onClick('#rotate-left', () => { cropper.rotateBy(-90); fit(); });
 onClick('#rotate-right', () => { cropper.rotateBy(90); fit(); });
 onClick('#flip-x', () => cropper.toggleFlipX());
 onClick('#flip-y', () => cropper.toggleFlipY());
+copyYamlButton.addEventListener('click', async () => {
+  const text = yamlPreview.textContent ?? '';
+  try {
+    await navigator.clipboard.writeText(text);
+    yamlStatus.textContent = 'Copied YAML preset to clipboard.';
+  } catch {
+    yamlStatus.textContent = 'Clipboard unavailable — select and copy from the snippet above.';
+  }
+});
 
 slider.addEventListener('input', () => {
   const degrees = Number(slider.value);
