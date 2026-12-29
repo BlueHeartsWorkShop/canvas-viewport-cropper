@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CropperSpecError, resolveCropperPresetFromSpec, validateCropperPresetSpec } from '../src';
+import {
+  CropperSpecError,
+  parseCropperPresetYaml,
+  resolveCropperPresetFromSpec,
+  validateCropperPresetSpec,
+} from '../src';
 import type { CropperPresetSpec, ResolvedCropperPreset } from '../src';
 import {
+  parseCropperPresetYaml as parseFromSubpath,
   resolveCropperPresetFromSpec as resolveFromSubpath,
   validateCropperPresetSpec as validateFromSubpath,
 } from '../src/spec';
@@ -215,5 +221,59 @@ describe('cropper preset spec', () => {
       export: { format: 'image/jpeg', quality: 0.9, width: 1600, height: 900 },
     });
     expect(resolveFromSubpath).toBe(resolveCropperPresetFromSpec);
+    expect(parseFromSubpath).toBe(parseCropperPresetYaml);
+  });
+
+  it('parses and resolves raw YAML preset strings with zero external dependencies', () => {
+    const yaml = `
+# yaml-language-server: $schema=https://blueheartsworkshop.github.io/canvas-viewport-cropper/schema/cropper-preset.schema.json
+version: 1
+name: "Hero banner" # inline comment
+viewport:
+  minZoom: 0.5
+  maxZoom: 4
+  initialState: { x: 0, y: 10, zoom: 1.25 }
+fit:
+  padding: 16
+aspectRatio: "16:9"
+export:
+  format: image/webp
+  quality: 0.9
+  width: 1200
+  height: 675
+`;
+    const parsed = parseCropperPresetYaml(yaml);
+    expect(parsed.name).toBe('Hero banner');
+    expect(validateCropperPresetSpec(yaml)).toEqual(parsed);
+    expect(resolveCropperPresetFromSpec(yaml)).toEqual({
+      version: 1,
+      name: 'Hero banner',
+      viewport: { minZoom: 0.5, maxZoom: 4, initialState: { x: 0, y: 10, zoom: 1.25 } },
+      fit: { padding: 16 },
+      aspectRatio: 16 / 9,
+      export: { format: 'image/webp', quality: 0.9, width: 1200, height: 675 },
+    });
+  });
+
+  it('accepts Object.create(null) objects', () => {
+    const root = Object.create(null) as Record<string, unknown>;
+    const fit = Object.create(null) as Record<string, unknown>;
+    fit.padding = 12;
+    root.fit = fit;
+    expect(validateCropperPresetSpec(root)).toEqual({ fit: { padding: 12 } });
+  });
+
+  it('rejects malformed YAML, empty documents, tabs, duplicate keys, and prototype pollution', () => {
+    expectSpecIssues(() => parseCropperPresetYaml(''), { code: 'empty_document' });
+    expectSpecIssues(() => parseCropperPresetYaml('# comment only\n---'), { code: 'empty_document' });
+    expectSpecIssues(() => parseCropperPresetYaml('fit:\n\tpadding: 12'), { code: 'invalid_indentation' });
+    expectSpecIssues(() => parseCropperPresetYaml('fit:\n  padding: 1\n  padding: 2'), { code: 'duplicate_key' });
+    expectSpecIssues(() => parseCropperPresetYaml('fit: { padding: 1'), { code: 'invalid_syntax' });
+    expectSpecIssues(() => parseCropperPresetYaml('__proto__:\n  polluted: true'), { code: 'prototype_pollution' });
+    expectSpecIssues(() => parseCropperPresetYaml('viewport:\n  constructor: {}'), { code: 'prototype_pollution' });
+    expectSpecIssues(() => parseCropperPresetYaml('export:\n  prototype: {}'), { code: 'prototype_pollution' });
+    expectSpecIssues(() => parseCropperPresetYaml('name: "unterminated'), { code: 'invalid_scalar' });
+    expectSpecIssues(() => parseCropperPresetYaml(123 as unknown as string), { code: 'invalid_type' });
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 });

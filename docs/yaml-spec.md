@@ -4,7 +4,10 @@ English | [한국어](./yaml-spec.ko.md) · [README](../README.md)
 
 `canvas-viewport-cropper/spec` lets you define, validate, and resolve viewport, fit, aspect-ratio, and export presets as plain JSON or YAML objects.
 
-> **Zero-dependency note:** This package does **not** bundle a YAML parser. Bring your own parser (such as `yaml` or `js-yaml`) to parse YAML text into a plain object, then pass it to `validateCropperPresetSpec` or `resolveCropperPresetFromSpec`.
+> **Zero extra dependencies:** `canvas-viewport-cropper/spec` includes a built-in zero-dependency YAML parser (`parseCropperPresetYaml`).
+>
+> 1. Save `src/cropper.yaml`
+> 2. `resolveCropperPresetFromSpec(cropperYaml)` (zero extra deps)
 
 [API reference](./api.md) · [Recipes](./recipes.md) · [JSON Schema](https://blueheartsworkshop.github.io/canvas-viewport-cropper/schema/cropper-preset.schema.json)
 
@@ -43,14 +46,15 @@ export:
 
 ## Quick Start
 
-Install the package and a YAML parser of your choice:
+1. Save `src/cropper.yaml` next to your code.
+2. Import it as a raw string and pass it straight to `resolveCropperPresetFromSpec(cropperYaml)` — zero extra dependencies required:
 
 ```sh
-pnpm add canvas-viewport-cropper yaml
+pnpm add canvas-viewport-cropper
 ```
 
 ```ts
-import { parse } from 'yaml';
+import cropperYaml from './cropper.yaml?raw';
 import {
   CropperController,
   ViewportController,
@@ -61,22 +65,8 @@ import {
   resolveCropperPresetFromSpec,
 } from 'canvas-viewport-cropper/spec';
 
-const yamlText = `
-version: 1
-name: avatar-square
-viewport:
-  minZoom: 0.02
-  maxZoom: 20
-fit:
-  padding: 32
-aspectRatio: "1:1"
-export:
-  format: image/png
-  quality: 1
-`;
-
 try {
-  const preset = resolveCropperPresetFromSpec(parse(yamlText));
+  const preset = resolveCropperPresetFromSpec(cropperYaml);
 
   const camera = new ViewportController(preset.viewport);
   const cropper = new CropperController(
@@ -105,14 +95,17 @@ try {
 }
 ```
 
+You can also parse and validate ahead of time with `parseCropperPresetYaml(cropperYaml)` or `validateCropperPresetSpec(cropperYaml)` (both accept raw YAML strings with zero extra dependencies).
+
 ## Exported API (`canvas-viewport-cropper/spec`)
 
 ### Functions
 
 | Function | Signature | Description |
 | --- | --- | --- |
-| `validateCropperPresetSpec` | `(input: unknown) => CropperPresetSpec` | Strictly validates `input` and returns a clean copy containing only recognized defined keys. Throws `CropperSpecError` with all issues on failure. |
-| `resolveCropperPresetFromSpec` | `(spec: CropperPresetSpec \| unknown) => ResolvedCropperPreset` | Validates `spec`, defaults missing `version` to `1` and missing `viewport`/`fit`/`export` to `{}`, and converts string `aspectRatio` values (such as `"16:9"`) to a positive number. |
+| `parseCropperPresetYaml` | `(yaml: string) => CropperPresetSpec` | Parses a raw YAML string with the built-in zero-dependency parser and validates the resulting object. Throws `CropperSpecError` on syntax or schema errors. |
+| `validateCropperPresetSpec` | `(input: unknown) => CropperPresetSpec` | Strictly validates `input` (plain object or raw YAML string) and returns a clean copy containing only recognized defined keys. Throws `CropperSpecError` with all issues on failure. |
+| `resolveCropperPresetFromSpec` | `(spec: CropperPresetSpec \| string \| unknown) => ResolvedCropperPreset` | Validates `spec` (object or raw YAML string), defaults missing `version` to `1` and missing `viewport`/`fit`/`export` to `{}`, and converts string `aspectRatio` values (such as `"16:9"`) to a positive number. |
 
 > **Note:** `parseAspectRatioValue` is an internal validator helper and is **not** exported from `canvas-viewport-cropper/spec`. Use `resolveCropperPresetFromSpec` to obtain the numeric `aspectRatio`.
 

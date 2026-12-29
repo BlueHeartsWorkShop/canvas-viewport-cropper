@@ -6,6 +6,18 @@
 
 [English](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
 
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- **내장 무의존성 YAML 파서 (`src/spec/yaml.ts`)**: `./spec` 및 루트에서 export되는 `parseCropperPresetYaml(yaml: string): CropperPresetSpec`를 추가했습니다. 별도 `yaml` 패키지 설치가 필요 없습니다.
+- **원시 YAML 문자열 직접 입력**: `validateCropperPresetSpec`과 `resolveCropperPresetFromSpec`이 원시 YAML 문자열을 직접 받습니다(`resolveCropperPresetFromSpec(cropperYaml)`).
+- **단위 테스트 (`tests/spec.test.ts`)**: `parseCropperPresetYaml`, 원시 YAML 문자열 해석, `Object.create(null)` 객체, 프로토타입 오염 키, 중복 키, 탭 들여쓰기, 빈 문서, 구문 오류 테스트를 추가했습니다.
+
+### Changed
+
+- **문서 및 데모 (`docs/yaml-spec.md`, `docs/yaml-spec.ko.md`, `README.md`, `README.ko.md`, `demo/index.html`)**: 외부 `yaml` 파서 설치 안내를 모두 제거하고 2단계 무의존성 워크플로우를 전면 배치했습니다.
+
 ## [0.2.0] - 2026-12-29
 
 ### 추가

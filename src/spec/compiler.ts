@@ -1,7 +1,7 @@
 import type { CropperPresetSpec, ResolvedCropperPreset } from './types';
 import { parseAspectRatioValue, validateCropperPresetSpec } from './validator';
 
-export function resolveCropperPresetFromSpec(spec: CropperPresetSpec | unknown): ResolvedCropperPreset {
+export function resolveCropperPresetFromSpec(spec: CropperPresetSpec | string | unknown): ResolvedCropperPreset {
   const validated = validateCropperPresetSpec(spec);
   const resolved: ResolvedCropperPreset = {
     version: 1,

@@ -170,7 +170,10 @@ async function exportAll(image: HTMLImageElement) {
 
 ### 4. 선언형 YAML/JSON 프리셋
 
-프리셋은 추가 런타임 의존성 없이 런타임 검증되는 직렬화 가능한 객체입니다. 사용 중인 YAML 파서나 `JSON.parse`로 읽은 뒤 `resolveCropperPresetFromSpec`을 호출하세요(`canvas-viewport-cropper/spec`에서도 가져올 수 있습니다). JSON Schema는 `schema/cropper-preset.schema.json`에 있습니다.
+1. `src/cropper.yaml` 저장
+2. `resolveCropperPresetFromSpec(cropperYaml)` (추가 의존성 0개)
+
+프리셋은 내장 무의존성 YAML 파서로 추가 설치 없이 바로 파싱·검증됩니다(일반 JS/JSON 객체도 허용). `canvas-viewport-cropper` 또는 `canvas-viewport-cropper/spec`에서 `resolveCropperPresetFromSpec`을 바로 호출하세요. JSON Schema는 `schema/cropper-preset.schema.json`에 있습니다.
 
 ```yaml
 version: 1
@@ -190,10 +193,20 @@ export:
 ```
 
 ```ts
-import { CropperController, ViewportController, cropToBlob, resolveCropperPresetFromSpec } from 'canvas-viewport-cropper';
-import { parse } from 'yaml'; // JSON 프리셋은 JSON.parse 사용
+import cropperYaml from './cropper.yaml?raw';
+import {
+  CropperController,
+  ViewportController,
+  cropToBlob,
+  parseCropperPresetYaml,
+  resolveCropperPresetFromSpec,
+} from 'canvas-viewport-cropper';
 
-const preset = resolveCropperPresetFromSpec(parse(yamlSource));
+// 원시 YAML 문자열을 바로 전달(추가 의존성 0개):
+const preset = resolveCropperPresetFromSpec(cropperYaml);
+
+// 또는 해석 전 스펙을 먼저 파싱·검증:
+const rawSpec = parseCropperPresetYaml(cropperYaml);
 const camera = new ViewportController(preset.viewport);
 const cropper = new CropperController(
   { width: image.naturalWidth, height: image.naturalHeight },

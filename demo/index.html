@@ -40,7 +40,7 @@
       <section class="panel preview-panel"><div class="section-title"><h3>Live cropped preview</h3><span class="live"><i></i> LIVE</span></div><div class="preview-wrap"><canvas id="preview-canvas" role="img" aria-label="Live cropped preview"></canvas></div><div class="preview-meta"><span>OUTPUT SIZE</span><output id="output-size">—</output></div><button id="download" class="primary">Download PNG <span aria-hidden="true">↓</span></button><output id="status" role="status" aria-live="polite"></output></section>
       <section class="panel yaml-panel" aria-labelledby="yaml-spec-heading">
         <div class="section-title"><h3 id="yaml-spec-heading">YAML Preset Spec</h3><span>04</span></div>
-        <p class="yaml-note">Declare viewport, fit, aspect ratio, and export settings via <code>canvas-viewport-cropper/spec</code> (BYO YAML parser).</p>
+        <p class="yaml-note">1. Save <code>src/cropper.yaml</code> → 2. <code>resolveCropperPresetFromSpec(cropperYaml)</code> (zero extra deps, built-in YAML parser).</p>
         <pre class="yaml-code"><code id="yaml-preview"></code></pre>
         <div class="yaml-actions">
           <button id="copy-yaml" type="button">Copy YAML</button>

@@ -3,6 +3,7 @@ import type {
   CropperExportFormat, CropperExportPresetSpec, CropperPresetSpec, SpecValidationIssue,
 } from './types';
 import { CropperSpecError } from './types';
+import { parseCropperPresetYaml } from './yaml';
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const ROOT_KEYS = new Set(['version', 'name', 'viewport', 'fit', 'aspectRatio', 'export']);
@@ -313,9 +314,23 @@ function validateRoot(input: unknown, issues: SpecValidationIssue[]): CropperPre
   return result;
 }
 
-export function validateCropperPresetSpec(input: unknown): CropperPresetSpec {
+/** @internal */
+export function validateCropperPresetSpecObject(input: unknown): CropperPresetSpec {
   const issues: SpecValidationIssue[] = [];
   const result = validateRoot(input, issues);
   if (issues.length > 0) throw new CropperSpecError(issues);
   return result;
+}
+
+/**
+ * Validates an unknown value (or a raw YAML string) as a `CropperPresetSpec`.
+ *
+ * When given a string, parses it with the built-in zero-dependency YAML parser
+ * before validating. Throws `CropperSpecError` with all validation issues on failure.
+ */
+export function validateCropperPresetSpec(input: unknown): CropperPresetSpec {
+  if (typeof input === 'string') {
+    return parseCropperPresetYaml(input);
+  }
+  return validateCropperPresetSpecObject(input);
 }

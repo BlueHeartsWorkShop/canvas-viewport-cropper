@@ -4,7 +4,10 @@
 
 `canvas-viewport-cropper/spec`을 사용하면 뷰포트, fit, 종횡비, 내보내기 프리셋을 순수 JSON 또는 YAML 객체로 정의·검증·해석할 수 있습니다.
 
-> **무의존성 안내:** 이 패키지는 YAML 파서를 **내장하지 않습니다**. `yaml`이나 `js-yaml` 같은 파서를 별도로 사용해 YAML 텍스트를 일반 객체로 파싱한 뒤 `validateCropperPresetSpec` 또는 `resolveCropperPresetFromSpec`에 전달하세요.
+> **추가 의존성 없음:** `canvas-viewport-cropper/spec`은 무의존성 YAML 파서(`parseCropperPresetYaml`)를 기본 내장합니다.
+>
+> 1. `src/cropper.yaml` 저장
+> 2. `resolveCropperPresetFromSpec(cropperYaml)` (추가 의존성 0개)
 
 [API 레퍼런스](./api.ko.md) · [레시피](./recipes.ko.md) · [JSON Schema](https://blueheartsworkshop.github.io/canvas-viewport-cropper/schema/cropper-preset.schema.json)
 
@@ -43,14 +46,15 @@ export:
 
 ## 빠른 시작
 
-패키지와 원하는 YAML 파서를 설치합니다.
+1. 코드 옆에 `src/cropper.yaml`을 저장합니다.
+2. 원시 문자열로 불러와 `resolveCropperPresetFromSpec(cropperYaml)`에 바로 전달하세요 — 추가 패키지 설치가 필요 없습니다:
 
 ```sh
-pnpm add canvas-viewport-cropper yaml
+pnpm add canvas-viewport-cropper
 ```
 
 ```ts
-import { parse } from 'yaml';
+import cropperYaml from './cropper.yaml?raw';
 import {
   CropperController,
   ViewportController,
@@ -61,22 +65,8 @@ import {
   resolveCropperPresetFromSpec,
 } from 'canvas-viewport-cropper/spec';
 
-const yamlText = `
-version: 1
-name: avatar-square
-viewport:
-  minZoom: 0.02
-  maxZoom: 20
-fit:
-  padding: 32
-aspectRatio: "1:1"
-export:
-  format: image/png
-  quality: 1
-`;
-
 try {
-  const preset = resolveCropperPresetFromSpec(parse(yamlText));
+  const preset = resolveCropperPresetFromSpec(cropperYaml);
 
   const camera = new ViewportController(preset.viewport);
   const cropper = new CropperController(
@@ -105,14 +95,17 @@ try {
 }
 ```
 
+미리 파싱·검증해 재사용하려면 `parseCropperPresetYaml(cropperYaml)` 또는 `validateCropperPresetSpec(cropperYaml)`을 호출하세요(둘 다 추가 의존성 없이 원시 YAML 문자열을 받습니다).
+
 ## Export API (`canvas-viewport-cropper/spec`)
 
 ### 함수
 
 | 함수 | 시그니처 | 설명 |
 | --- | --- | --- |
-| `validateCropperPresetSpec` | `(input: unknown) => CropperPresetSpec` | `input`을 엄격하게 검증하고 허용된 정의 속성만 담은 새 객체를 반환합니다. 실패 시 모든 이슈를 포함한 `CropperSpecError`를 throw합니다. |
-| `resolveCropperPresetFromSpec` | `(spec: CropperPresetSpec \| unknown) => ResolvedCropperPreset` | `spec`을 검증하고 누락된 `version`은 `1`, `viewport`/`fit`/`export`는 `{}`로 채우며, `"16:9"` 같은 문자열 `aspectRatio`를 양의 숫자로 변환합니다. |
+| `parseCropperPresetYaml` | `(yaml: string) => CropperPresetSpec` | 내장 무의존성 파서로 원시 YAML 문자열을 파싱하고 검증합니다. 구문/스키마 오류 시 `CropperSpecError`를 throw합니다. |
+| `validateCropperPresetSpec` | `(input: unknown) => CropperPresetSpec` | `input`(일반 객체 또는 원시 YAML 문자열)을 엄격하게 검증하고 허용된 정의 속성만 담은 새 객체를 반환합니다. 실패 시 모든 이슈를 포함한 `CropperSpecError`를 throw합니다. |
+| `resolveCropperPresetFromSpec` | `(spec: CropperPresetSpec \| string \| unknown) => ResolvedCropperPreset` | `spec`(객체 또는 원시 YAML 문자열)을 검증하고 누락된 `version`은 `1`, `viewport`/`fit`/`export`는 `{}`로 채우며, `"16:9"` 같은 문자열 `aspectRatio`를 양의 숫자로 변환합니다. |
 
 > **참고:** `parseAspectRatioValue`는 내부 검증기 헬퍼이며 `canvas-viewport-cropper/spec`에서 export되지 **않습니다**. 숫자형 `aspectRatio`는 `resolveCropperPresetFromSpec`으로 얻으세요.
 

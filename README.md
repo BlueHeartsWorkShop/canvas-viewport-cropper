@@ -170,7 +170,10 @@ async function exportAll(image: HTMLImageElement) {
 
 ### 4. Declarative YAML/JSON presets
 
-Presets are plain serializable objects validated at runtime with zero extra dependencies. Bring your own YAML parser or use `JSON.parse`, then call `resolveCropperPresetFromSpec` (or import from `canvas-viewport-cropper/spec`). The JSON Schema lives at `schema/cropper-preset.schema.json`.
+1. Save `src/cropper.yaml`
+2. `resolveCropperPresetFromSpec(cropperYaml)` (zero extra deps)
+
+Presets are validated and parsed with the built-in zero-dependency YAML parser (or passed as plain JS/JSON objects). Call `resolveCropperPresetFromSpec` directly from `canvas-viewport-cropper` or `canvas-viewport-cropper/spec`. The JSON Schema lives at `schema/cropper-preset.schema.json`.
 
 ```yaml
 version: 1
@@ -190,10 +193,20 @@ export:
 ```
 
 ```ts
-import { CropperController, ViewportController, cropToBlob, resolveCropperPresetFromSpec } from 'canvas-viewport-cropper';
-import { parse } from 'yaml'; // or JSON.parse for JSON presets
+import cropperYaml from './cropper.yaml?raw';
+import {
+  CropperController,
+  ViewportController,
+  cropToBlob,
+  parseCropperPresetYaml,
+  resolveCropperPresetFromSpec,
+} from 'canvas-viewport-cropper';
 
-const preset = resolveCropperPresetFromSpec(parse(yamlSource));
+// Pass raw YAML directly (zero extra deps):
+const preset = resolveCropperPresetFromSpec(cropperYaml);
+
+// Or inspect the un-resolved spec first:
+const rawSpec = parseCropperPresetYaml(cropperYaml);
 const camera = new ViewportController(preset.viewport);
 const cropper = new CropperController(
   { width: image.naturalWidth, height: image.naturalHeight },

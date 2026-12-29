@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 [한국어](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.ko.md)
 
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- **Built-in zero-dependency YAML parser (`src/spec/yaml.ts`)**: added `parseCropperPresetYaml(yaml: string): CropperPresetSpec` exported from both `./spec` and the package root. No external `yaml` package required.
+- **Direct YAML string input**: `validateCropperPresetSpec` and `resolveCropperPresetFromSpec` now accept raw YAML strings directly (`resolveCropperPresetFromSpec(cropperYaml)`).
+- **Unit tests (`tests/spec.test.ts`)**: added coverage for `parseCropperPresetYaml`, raw YAML string resolution, `Object.create(null)` objects, prototype pollution keys, duplicate keys, tabs, empty documents, and syntax errors.
+
+### Changed
+
+- **Docs & demo (`docs/yaml-spec.md`, `docs/yaml-spec.ko.md`, `README.md`, `README.ko.md`, `demo/index.html`)**: removed all external `yaml` parser install instructions and led with the 2-step zero-dependency workflow.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
