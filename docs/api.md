@@ -74,6 +74,38 @@ export interface CropExportOptions {
 }
 
 export type Unsubscribe = () => void;
+
+export interface CropperPresetSpec {
+  version?: 1;
+  name?: string;
+  viewport?: ViewportOptions;
+  fit?: FitRectOptions;
+  aspectRatio?: number | string;
+  export?: CropperExportPresetSpec;
+}
+
+export interface ResolvedCropperPreset {
+  version: 1;
+  name?: string;
+  viewport: ViewportOptions;
+  fit: FitRectOptions;
+  aspectRatio?: number;
+  export: CropperExportPresetSpec;
+}
+
+export class CropperSpecError extends Error {
+  readonly issues: readonly SpecValidationIssue[];
+
+  constructor(issues: readonly SpecValidationIssue[]) {
+    super(`Invalid cropper preset spec: ${issues.map(issue => `${issue.path || '<root>'}: ${issue.message}`).join('; ')}`);
+    this.name = 'CropperSpecError';
+    this.issues = issues.map(issue => ({ ...issue }));
+  }
+}
+
+export function validateCropperPresetSpec(input: unknown): CropperPresetSpec;
+export function resolveCropperPresetFromSpec(spec: CropperPresetSpec | unknown): ResolvedCropperPreset;
+export function parseAspectRatioValue(value: number | string): number | undefined;
 ```
 
 ## ViewportController

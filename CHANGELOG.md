@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 [한국어](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.ko.md)
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- declarative YAML/JSON cropper preset spec (`src/spec/`)
+- `validateCropperPresetSpec`
+- `resolveCropperPresetFromSpec`
+- `CropperSpecError`
+- aspectRatio string/number parsing
+- JSON Schema Draft 2020-12 (`schema/cropper-preset.schema.json`)
+- `./spec` export + root re-exports
+
 ## [Unreleased]
 
 ## [0.1.3] - 2026-12-28
@@ -51,7 +63,8 @@ Initial release.
 - ESM and CommonJS builds with TypeScript declarations and no runtime dependencies.
 - Interactive Vite demo.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.3...HEAD
+[0.2.0]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.3...v0.2.0
+[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.2.0...HEAD
 [0.1.3]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...v0.1.1

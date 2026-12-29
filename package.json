@@ -1,6 +1,6 @@
 {
   "name": "canvas-viewport-cropper",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Zero-dependency 2D infinite zoom/pan viewport camera and non-destructive image cropper for Canvas and TypeScript",
@@ -48,9 +48,19 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
+    },
+    "./spec": {
+      "import": {
+        "types": "./dist/spec.d.ts",
+        "default": "./dist/spec.js"
+      },
+      "require": {
+        "types": "./dist/spec.d.cts",
+        "default": "./dist/spec.cjs"
+      }
     }
   },
-  "files": ["dist", "README.md", "README.ko.md", "CHANGELOG.md", "CHANGELOG.ko.md", "LICENSE"],
+  "files": ["dist", "schema", "README.md", "README.ko.md", "CHANGELOG.md", "CHANGELOG.ko.md", "LICENSE"],
   "packageManager": "pnpm@10.34.0",
   "scripts": {
     "build": "tsup",

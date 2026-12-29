@@ -319,3 +319,84 @@ export async function cropInWorker(image: HTMLImageElement, state: CropState): P
 ```
 
 The `new URL(..., import.meta.url)` form relies on bundler support for module workers.
+
+## Preset Specs
+
+This project supports declarative YAML/JSON cropper preset specs defined by `CropperPresetSpec`. Presets can be passed to `CropperController` options or resolved via the utility functions.
+
+### `CropperPresetSpec` interface
+
+```ts
+interface CropperPresetSpec {
+  version?: 1;            // preset schema version, always 1
+  name?: string;          // optional display name
+  viewport?: ViewportOptions;    // zoom limits, initial state
+  fit?: FitRectOptions;        // padding for fitRect
+  aspectRatio?: number | string; // positive number or ratio string (e.g. "16:9")
+  export?: CropperExportPresetSpec; // format, quality, width, height
+}
+```
+
+### `aspectRatio` string parsing
+
+- Accepts a positive number: `aspectRatio: 1.78`
+- Accepts a ratio string: `aspectRatio: "16:9"` or `aspectRatio: "3:2"`
+- Invalid strings (e.g. `"foo"`, `"1:0"`, negative numbers) are rejected by `validateCropperPresetSpec`
+- Use `parseAspectRatioValue()` to convert a string to a numeric ratio
+
+### Resolving a preset
+
+```ts
+import { resolveCropperPresetFromSpec, validateCropperPresetSpec } from 'canvas-viewport-cropper';
+
+// Validate and throw CropperSpecError on failure
+const spec: CropperPresetSpec = { aspectRatio: "16:9", viewport: { minZoom: 0.1, maxZoom: 10 } };
+const resolved = resolveCropperPresetFromSpec(spec);
+// resolved: { version: 1, aspectRatio: 1.7777..., viewport: { minZoom: 0.1, maxZoom: 10, ... } }
+```
+
+### YAML/JSON preset example
+
+```yaml
+# preset.yaml
+version: 1
+name: "16:9 Crop"
+viewport:
+  minZoom: 0.1
+  maxZoom: 10
+aspectRatio: "16:9"
+export:
+  format: "image/png"
+  quality: 1
+```
+
+```json
+// preset.json
+{
+  "version": 1,
+  "name": "16:9 Crop",
+  "viewport": {
+    "minZoom": 0.1,
+    "maxZoom": 10
+  },
+  "aspectRatio": "16:9",
+  "export": {
+    "format": "image/png",
+    "quality": 1
+  }
+}
+```
+
+### Usage
+
+```ts
+import { CropperController, resolveCropperPresetFromSpec } from 'canvas-viewport-cropper';
+
+// From a raw spec object
+const spec = { aspectRatio: "4:3" };
+const resolved = resolveCropperPresetFromSpec(spec);
+const cropper = new CropperController({ width: 1920, height: 1080 }, {
+  aspectRatio: resolved.aspectRatio,
+  // ... other options
+});
+```

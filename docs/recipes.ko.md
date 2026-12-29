@@ -319,3 +319,84 @@ export async function cropInWorker(image: HTMLImageElement, state: CropState): P
 ```
 
 `new URL(..., import.meta.url)` 형식은 번들러의 모듈 워커 지원이 필요합니다.
+
+## 프리셋 스펙
+
+이 프로젝트는 `CropperPresetSpec`에서 정의된 선언적 YAML/JSON 크롭터 프리셋 스펙을 지원합니다. 프리셋은 `CropperController` 옵션에 전달하거나 유틸리티 함수를 통해 해석할 수 있습니다.
+
+### `CropperPresetSpec` 인터페이스
+
+```ts
+interface CropperPresetSpec {
+  version?: 1;            // 프리셋 스키마 버전, 항상 1
+  name?: string;          // 표시할 선택적 이름
+  viewport?: ViewportOptions;    // 줌 제한, 초기 상태
+  fit?: FitRectOptions;        // fitRect의 패딩
+  aspectRatio?: number | string; // 양수 또는 ratio 문자열 (예: "16:9")
+  export?: CropperExportPresetSpec; // format, quality, width, height
+}
+```
+
+### `aspectRatio` 문자열 파싱
+
+- 양수 숫자 acceptance: `aspectRatio: 1.78`
+- ratio 문자열 acceptance: `aspectRatio: "16:9"` 또는 `aspectRatio: "3:2"`
+- 유효하지 않은 문자열 (예: `"foo"`, `"1:0"`, 음수)은 `validateCropperPresetSpec`에 의해 거부됨
+- `parseAspectRatioValue()`을 사용해 문자열을 숫자 비율로 변환
+
+### 프리셋 해석
+
+```ts
+import { resolveCropperPresetFromSpec, validateCropperPresetSpec } from 'canvas-viewport-cropper';
+
+// 실패 시 CropperSpecError를 던지며 검증
+const spec: CropperPresetSpec = { aspectRatio: "16:9", viewport: { minZoom: 0.1, maxZoom: 10 } };
+const resolved = resolveCropperPresetFromSpec(spec);
+// resolved: { version: 1, aspectRatio: 1.7777..., viewport: { minZoom: 0.1, maxZoom: 10, ... } }
+```
+
+### YAML/JSON 프리셋 예시
+
+```yaml
+# preset.yaml
+version: 1
+name: "16:9 Crop"
+viewport:
+  minZoom: 0.1
+  maxZoom: 10
+aspectRatio: "16:9"
+export:
+  format: "image/png"
+  quality: 1
+```
+
+```json
+// preset.json
+{
+  "version": 1,
+  "name": "16:9 Crop",
+  "viewport": {
+    "minZoom": 0.1,
+    "maxZoom": 10
+  },
+  "aspectRatio": "16:9",
+  "export": {
+    "format": "image/png",
+    "quality": 1
+  }
+}
+```
+
+### 사용법
+
+```ts
+import { CropperController, resolveCropperPresetFromSpec } from 'canvas-viewport-cropper';
+
+// 원시 객체에서 해석
+const spec = { aspectRatio: "4:3" };
+const resolved = resolveCropperPresetFromSpec(spec);
+const cropper = new CropperController({ width: 1920, height: 1080 }, {
+  aspectRatio: resolved.aspectRatio,
+  // ... other options
+});
+```

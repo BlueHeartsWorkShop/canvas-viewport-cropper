@@ -167,6 +167,45 @@ async function exportAll(image: HTMLImageElement) {
 }
 ```
 
+### 4. 선언형 YAML/JSON 프리셋
+
+프리셋은 추가 런타임 의존성 없이 런타임 검증되는 직렬화 가능한 객체입니다. 사용 중인 YAML 파서나 `JSON.parse`로 읽은 뒤 `resolveCropperPresetFromSpec`을 호출하세요(`canvas-viewport-cropper/spec`에서도 가져올 수 있습니다). JSON Schema는 `schema/cropper-preset.schema.json`에 있습니다.
+
+```yaml
+version: 1
+name: 정사각형 아바타
+viewport:
+  minZoom: 0.1
+  maxZoom: 8
+  initialState: { x: 0, y: 0, zoom: 1 }
+fit:
+  padding: 24
+aspectRatio: "1:1"   # 양수 숫자 또는 비율 문자열; "16:9"는 16 / 9로 변환됩니다
+export:
+  format: image/webp
+  quality: 0.85
+  width: 1200
+  height: 1200
+```
+
+```ts
+import { CropperController, ViewportController, cropToBlob, resolveCropperPresetFromSpec } from 'canvas-viewport-cropper';
+import { parse } from 'yaml'; // JSON 프리셋은 JSON.parse 사용
+
+const preset = resolveCropperPresetFromSpec(parse(yamlSource));
+const camera = new ViewportController(preset.viewport);
+const cropper = new CropperController(
+  { width: image.naturalWidth, height: image.naturalHeight },
+  { aspectRatio: preset.aspectRatio ?? null },
+);
+const blob = await cropToBlob(image, cropper.getState(), {
+  type: preset.export.format ?? 'image/png',
+  quality: preset.export.quality,
+});
+```
+
+알 수 없는 키, 프로토타입 오염 키, 비유한 숫자, 잘못된 비율·내보내기 설정 등 유효하지 않은 스펙은 필드별 `issues`를 담은 `CropperSpecError`를 던집니다. `validateCropperPresetSpec`은 비율을 변환하지 않고 정제된 스펙만 반환합니다.
+
 ## API 요약
 
 | Export | 종류 | 용도 |
@@ -182,6 +221,8 @@ async function exportAll(image: HTMLImageElement) {
 | `getMaxInscribedRect` | 함수 | 회전된 이미지 내부의 최대 중앙 크롭 |
 | `clampRectToRotatedImage` | 함수 | 사각형을 회전된 이미지 내부로 맞춤 |
 | `isPointInsideRotatedImage`, `isRectInsideRotatedImage` | 함수 | 포함 여부 검사 |
+| `validateCropperPresetSpec`, `resolveCropperPresetFromSpec` | 함수 | 선언형 YAML/JSON 프리셋 검증·해석 |
+| `CropperSpecError` | 클래스 | `issues`를 노출하는 프리셋 검증 오류 |
 | `clamp`, `degToRad`, `radToDeg`, `normalizeAngle` | 함수 | 수학 헬퍼 |
 | `Point`, `Size`, `Rect`, `ViewportState`, `CropState`, `CropHandle`, … | 타입 | [전체 API 레퍼런스](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.ko.md) 참고 |
 

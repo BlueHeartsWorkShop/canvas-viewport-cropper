@@ -6,6 +6,18 @@
 
 [English](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/CHANGELOG.md)
 
+## [0.2.0] - 2026-12-29
+
+### 추가
+
+- 선언적 YAML/JSON 크롭터 프리셋 스펙 (`src/spec/`)
+- `validateCropperPresetSpec`
+- `resolveCropperPresetFromSpec`
+- `CropperSpecError`
+- aspectRatio 문자열/숫자 파싱
+- JSON Schema Draft 2020-12 (`schema/cropper-preset.schema.json`)
+- `./spec` export + 루트 재수출
+
 ## [Unreleased]
 
 ## [0.1.3] - 2026-12-28
@@ -51,7 +63,8 @@
 - TypeScript 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 - 인터랙티브 Vite 데모.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.3...HEAD
+[0.2.0]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.3...v0.2.0
+[Unreleased]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.2.0...HEAD
 [0.1.3]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/compare/v0.1.0...v0.1.1

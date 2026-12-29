@@ -167,6 +167,45 @@ async function exportAll(image: HTMLImageElement) {
 }
 ```
 
+### 4. Declarative YAML/JSON presets
+
+Presets are plain serializable objects validated at runtime with zero extra dependencies. Bring your own YAML parser or use `JSON.parse`, then call `resolveCropperPresetFromSpec` (or import from `canvas-viewport-cropper/spec`). The JSON Schema lives at `schema/cropper-preset.schema.json`.
+
+```yaml
+version: 1
+name: Square avatar
+viewport:
+  minZoom: 0.1
+  maxZoom: 8
+  initialState: { x: 0, y: 0, zoom: 1 }
+fit:
+  padding: 24
+aspectRatio: "1:1"   # or a positive number; "16:9" resolves to 16 / 9
+export:
+  format: image/webp
+  quality: 0.85
+  width: 1200
+  height: 1200
+```
+
+```ts
+import { CropperController, ViewportController, cropToBlob, resolveCropperPresetFromSpec } from 'canvas-viewport-cropper';
+import { parse } from 'yaml'; // or JSON.parse for JSON presets
+
+const preset = resolveCropperPresetFromSpec(parse(yamlSource));
+const camera = new ViewportController(preset.viewport);
+const cropper = new CropperController(
+  { width: image.naturalWidth, height: image.naturalHeight },
+  { aspectRatio: preset.aspectRatio ?? null },
+);
+const blob = await cropToBlob(image, cropper.getState(), {
+  type: preset.export.format ?? 'image/png',
+  quality: preset.export.quality,
+});
+```
+
+Invalid specs (unknown keys, prototype-pollution keys, non-finite numbers, bad ratios or export settings) throw `CropperSpecError` with per-field `issues`. `validateCropperPresetSpec` returns the cleaned spec without resolving ratios.
+
 ## API overview
 
 | Export | Kind | Purpose |
@@ -182,6 +221,8 @@ async function exportAll(image: HTMLImageElement) {
 | `getMaxInscribedRect` | function | Largest centered crop inside a rotated image |
 | `clampRectToRotatedImage` | function | Fit a rectangle inside a rotated image |
 | `isPointInsideRotatedImage`, `isRectInsideRotatedImage` | functions | Containment tests |
+| `validateCropperPresetSpec`, `resolveCropperPresetFromSpec` | functions | Validate and resolve declarative YAML/JSON presets |
+| `CropperSpecError` | class | Preset validation error exposing `issues` |
 | `clamp`, `degToRad`, `radToDeg`, `normalizeAngle` | functions | Math helpers |
 | `Point`, `Size`, `Rect`, `ViewportState`, `CropState`, `CropHandle`, … | types | See the [full API reference](https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper/blob/main/docs/api.md) |
 
